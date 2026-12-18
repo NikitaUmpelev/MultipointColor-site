@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MultipointColor 2.0 — установка и все возможности скрипта для ПВЗ</title>
+  <meta name="description" content="Полная инструкция по установке MultipointColor 2.0: приёмка со сканером, выдача и корзина, касса, история ячеек, дизайн, синхронизация с Яндекс Диском, резервные копии и контакты автора.">
+  <meta name="theme-color" content="#0b0d1a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MultipointColor 2.0 — инструкция по установке и все возможности">
+  <meta property="og:description" content="Что умеет userscript MultipointColor 2.0, как его установить и настроить синхронизацию. Контакты автора и ссылки на скачивание.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="MultipointColor — к началу страницы">
+        <span class="brand-mark" aria-hidden="true">MC</span>
+        <span class="brand-copy">
+          <strong>MultipointColor</strong>
+          <small>userscript для операторов ПВЗ</small>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="headerNav">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+        Меню
+      </button>
+
+      <nav class="header-nav" id="headerNav" aria-label="Основная навигация">
+        <a href="#install">Установка</a>
+        <a href="#features">Возможности</a>
+        <a href="#modules">Модули</a>
+        <a href="#sync">Синхронизация</a>
+        <a href="#faq">Вопросы</a>
+        <a href="#contacts">Контакты</a>
+        <a class="header-cta" href="https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js" target="_blank" rel="noopener noreferrer">Установить</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="reading-progress" aria-hidden="true"><span id="readingProgress"></span></div>
+
+  <main id="main-content">
+    <section class="hero" id="top">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Версия 2.0 · совместимость с сайтом 1.10.2</p>
+          <h1>MultipointColor</h1>
+          <p class="hero-lead">Рабочий стол оператора пункта выдачи, собранный вокруг реальных задач смены: быстрая приёмка, выдача без лишних кликов, понятная касса и порядок в ячейках.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+              Установить скрипт
+            </a>
+            <a class="btn btn-ghost" href="MultipointColor.user.js" download>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+              Скачать .user.js
+            </a>
+            <button class="btn btn-quiet" type="button" data-copy="https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              Скопировать ссылку
+            </button>
+          </div>
+          <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+
+          <ul class="hero-facts" aria-label="Коротко о скрипте">
+            <li><strong>2.0</strong><span>стабильный релиз</span></li>
+            <li><strong>7</strong><span>модулей в менеджере</span></li>
+            <li><strong>0 ₽</strong><span>заказ тоже считается выданным</span></li>
+            <li><strong>GitHub</strong><span>автообновление</span></li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="console">
+            <div class="console-bar">
+              <span class="console-dots"><i></i><i></i><i></i></span>
+              <span class="console-title">MultiPoint · Выдача заказа</span>
+              <span class="console-version">v2.0</span>
+            </div>
+            <div class="console-body">
+              <aside class="mock-side">
+                <div class="mock-brand"><span>MC</span><b>MultipointColor</b></div>
+                <div class="mock-stats">
+                  <div class="mock-stats-head"><span>Итоги дня</span><small>17.12</small></div>
+                  <div class="mock-big"><b>12</b><span>Выдано заказов</span></div>
+                  <div class="mock-row"><span>В кассе</span><b>4 380 ₽</b></div>
+                  <div class="mock-row"><span>Наличные</span><b>3 150 ₽</b></div>
+                  <div class="mock-row"><span>Карта</span><b>1 230 ₽</b></div>
+                </div>
+                <div class="mock-menu">
+                  <span class="active">Выдать заказ</span>
+                  <span>Поставить на баланс</span>
+                  <span>История ячеек</span>
+                  <span>Касса</span>
+                </div>
+              </aside>
+              <div class="mock-main">
+                <div class="mock-top">
+                  <span class="mock-chip warm">WB</span>
+                  <span class="mock-order">Заказ № 539903-2</span>
+                  <span class="mock-state">на выдаче</span>
+                </div>
+                <div class="mock-panels">
+                  <div class="mock-card">
+                    <small>Ячейка в работе</small>
+                    <div class="mock-cell">5</div>
+                    <p>Свободна · обычная</p>
+                    <div class="mock-buttons">
+                      <span>Выбрать ячейку</span>
+                      <span class="primary">Скачать АПП и принять</span>
+                    </div>
+                  </div>
+                  <div class="mock-card">
+                    <small>К оплате</small>
+                    <div class="mock-amount">318 ₽</div>
+                    <div class="mock-pay"><span class="active">Наличные</span><span>Карта</span><span>QR</span></div>
+                    <div class="mock-change"><span>Клиент даёт</span><b>500 ₽</b></div>
+                    <div class="mock-total"><span>Сдача</span><b>182 ₽</b></div>
+                    <div class="mock-primary-btn">Провести</div>
+                  </div>
+                </div>
+                <div class="mock-toast"><span class="toast-dot"></span> Ячейка 5 освобождена после выдачи</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="shell">
+      <aside class="toc" aria-label="Содержание страницы">
+        <p class="toc-title">Содержание</p>
+        <nav class="toc-nav">
+          <a href="#about">01 · О скрипте</a>
+          <a href="#install">02 · Установка</a>
+          <a href="#first-run">03 · Первый запуск</a>
+          <a href="#features">04 · Все возможности</a>
+          <div class="toc-sub">
+            <a href="#feature-acceptance">Приёмка и ячейки</a>
+            <a href="#feature-issuance">Выдача и корзина</a>
+            <a href="#feature-accounting">Касса и учёт</a>
+            <a href="#feature-design">Дизайн и данные</a>
+          </div>
+          <a href="#modules">05 · Модули</a>
+          <a href="#sync">06 · Яндекс Диск</a>
+          <a href="#faq">07 · Вопросы и ошибки</a>
+          <a href="#contacts">08 · Контакты</a>
+        </nav>
+        <div class="toc-note">
+          <b>Нужна помощь?</b>
+          <span>Пишите автору — почта и ВКонтакте внизу страницы.</span>
+          <a href="#contacts">Перейти к контактам</a>
+        </div>
+      </aside>
+
+      <div class="content">
+        <section class="section" id="about">
+          <div class="section-head">
+            <p class="section-kicker">01 · О скрипте</p>
+            <h2>Один рабочий стол вместо разрозненных окон</h2>
+            <p class="section-lead">MultipointColor — неофициальное пользовательское расширение (userscript) для кабинета оператора ПВЗ. Оно добавляет поверх сайта единый интерфейс для приёмки, выдачи, корзины, кассы, истории ячеек и оформления.</p>
+          </div>
+
+          <div class="about-grid">
+            <div class="about-copy">
+              <p>Скрипт работает на <strong>operator.multi-point.org</strong> и <strong>operator.multi-point.net</strong>, запускается в Tampermonkey или другом userscript-менеджере и обновляется с GitHub. Данные хранятся в вашем браузере, а при желании — синхронизируются через ваш Яндекс Диск.</p>
+              <p>В версию 2.0 вошёл весь функционал предыдущих сборок: автоприём со сканером и голосовой озвучкой, обычные, габаритные, крупногабаритные и составные ячейки, выдача, корзина, касса, пакеты, история, база получателей, резервные копии, темы, студия оформления, новогодний режим и мобильная адаптация.</p>
+            </div>
+            <div class="note-card">
+              <p class="note-title">Важно понимать</p>
+              <ul>
+                <li>Это не официальный продукт Мультипоинт, маркетплейсов или их партнёров.</li>
+                <li>Скрипт предоставляется «как есть»: проверяйте результат и делайте резервные копии.</li>
+                <li>Автор не запрашивает пароли и не получает доступ к вашему кабинету.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pillars">
+            <article class="pillar">
+              <span class="pillar-num">01</span>
+              <h3>Приёмка</h3>
+              <p>Сканер, озвучка ячейки, панель «Ячейка в работе», сетка ячеек и пара «габарит + обычная».</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-num">02</span>
+              <h3>Выдача</h3>
+              <p>Панель заказа, шаблоны комментариев, отказы, калькулятор сдачи, корзина и отчёты.</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-num">03</span>
+              <h3>Учёт</h3>
+              <p>Итоги дня, касса, пакеты, история ячеек, адресное хранение и база получателей.</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-num">04</span>
+              <h3>Настройка</h3>
+              <p>Модули, темы и дизайн-студия, синхронизация с Яндекс Диском, резервные копии и обновления.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="install">
+          <div class="section-head">
+            <p class="section-kicker">02 · Установка</p>
+            <h2>Установка за четыре шага</h2>
+            <p class="section-lead">Для установки нужен браузер с userscript-менеджером. После установки скрипт сам предложит обновления, а данные будут храниться локально.</p>
+          </div>
+
+          <ol class="steps">
+            <li class="step">
+              <div class="step-num" aria-hidden="true">1</div>
+              <div class="step-body">
+                <h3>Установите менеджер пользовательских скриптов</h3>
+                <p>Подойдёт <a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Tampermonkey</a> или <a href="https://violentmonkey.github.io/" target="_blank" rel="noopener noreferrer">Violentmonkey</a>. Расширение доступно для Chrome, Edge, Opera, Firefox и браузеров на Chromium. После установки разрешите расширению работу с сайтом кабинета.</p>
+                <p class="muted">На Android часто используют Firefox с Tampermonkey. На iPhone установка userscript зависит от браузера и может быть недоступна — интерфейс самого скрипта при этом адаптирован под маленькие экраны.</p>
+              </div>
+            </li>
+            <li class="step">
+              <div class="step-num" aria-hidden="true">2</div>
+              <div class="step-body">
+                <h3>Откройте ссылку на скрипт и подтвердите установку</h3>
+                <p>Нажмите «Установить скрипт» ниже. Tampermonkey откроет страницу установки — проверьте название <strong>MultipointColor</strong> и нажмите «Установить». Если вместо окна установки открылся текст файла, откройте панель Tampermonkey и импортируйте скачанный <code>MultipointColor.user.js</code> или создайте новый скрипт и вставьте его содержимое.</p>
+                <div class="install-actions">
+                  <a class="btn btn-primary" href="https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js" target="_blank" rel="noopener noreferrer">Установить с GitHub</a>
+                  <a class="btn btn-ghost" href="MultipointColor.user.js" download>Скачать файл с сайта</a>
+                  <button class="btn btn-quiet" type="button" data-copy="https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js">Скопировать ссылку</button>
+                </div>
+                <div class="code-block">
+                  <code id="installUrl">https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js</code>
+                  <button type="button" class="copy-mini" data-copy-target="installUrl" aria-label="Скопировать ссылку установки">Копировать</button>
+                </div>
+              </div>
+            </li>
+            <li class="step">
+              <div class="step-num" aria-hidden="true">3</div>
+              <div class="step-body">
+                <h3>Откройте кабинет оператора</h3>
+                <p>Перейдите на <strong>operator.multi-point.org</strong> или <strong>operator.multi-point.net</strong> и войдите как обычно. Скрипт перестроит интерфейс и покажет пользовательское соглашение — прочитайте условия и нажмите <strong>«Я принимаю условия»</strong>.</p>
+                <p>После принятия соглашения при первом запуске новой версии появится окно «Обновление установлено!». Это нормальное подтверждение того, что автообновление работает.</p>
+              </div>
+            </li>
+            <li class="step">
+              <div class="step-num" aria-hidden="true">4</div>
+              <div class="step-body">
+                <h3>Проверьте обновления и настройте модули</h3>
+                <p>В левом меню откройте <strong>«Дополнительно → Обновления»</strong>: там видна версия, патчноуты и кнопка проверки GitHub. Управление разделами находится в <strong>менеджере модулей</strong> — о нём отдельный раздел ниже.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="callout callout-grid">
+            <div>
+              <h3>Что запрашивает скрипт</h3>
+              <ul class="check-list">
+                <li>Работа на <code>operator.multi-point.org</code> и <code>operator.multi-point.net</code>.</li>
+                <li>Локальное хранилище userscript-менеджера для истории, ячеек, кассы и настроек.</li>
+                <li>Доступ к GitHub — только для проверки и установки обновлений.</li>
+                <li>Доступ к API Яндекс Диска — только если вы сами включите синхронизацию.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Безопасность</h3>
+              <ul class="check-list">
+                <li>Пароль от кабинета скрипту не нужен и не запрашивается.</li>
+                <li>OAuth-токен Яндекса хранится только в текущем браузере и не попадает в резервные копии.</li>
+                <li>Перед экспериментами с модулями и обновлениями делайте резервную копию.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout callout-warn">
+            <p><strong>Если после установки ничего не изменилось:</strong> убедитесь, что скрипт включён в Tampermonkey, обновите страницу кабинета и проверьте, что открыт именно домен <code>operator.multi-point.org</code> или <code>.net</code>. Возврат к привычному виду сайта выполняется кнопкой смены дизайна в интерфейсе скрипта.</p>
+          </div>
+        </section>
+
+        <section class="section" id="first-run">
+          <div class="section-head">
+            <p class="section-kicker">03 · Первый запуск</p>
+            <h2>Что вы увидите после входа</h2>
+            <p class="section-lead">Интерфейс состоит из левого меню, плавающих панелей и модальных окон. Большинство разделов открываются прямо поверх страницы, не уводя с текущего заказа.</p>
+          </div>
+
+          <div class="ui-cards">
+            <article class="ui-card">
+              <span class="ui-card-icon" aria-hidden="true">01</span>
+              <h3>Итоги дня</h3>
+              <p>Блок встроен в верх левого меню и прокручивается вместе с ним. Показывает:</p>
+              <ul class="micro-list">
+                <li><strong>Выдано заказов</strong> — успешные выдачи за сегодня, включая заказы с оплатой 0 ₽.</li>
+                <li><strong>В кассе</strong> — остаток наличных с учётом инкассаций и корректировок.</li>
+                <li><strong>Наличные</strong> и <strong>Карта</strong> — поступления за сегодня.</li>
+              </ul>
+            </article>
+            <article class="ui-card">
+              <span class="ui-card-icon" aria-hidden="true">02</span>
+              <h3>Левое меню</h3>
+              <p>Пункты сайта и разделы скрипта собраны в одном списке:</p>
+              <ul class="micro-list">
+                <li>Главная, Заказы в работе, Выдать заказ, Поставить на баланс.</li>
+                <li>История ячеек, Касса, Продажа пакетов, База получателей, Адресное хранение.</li>
+                <li>«Дополнительно»: разделы сайта, Резервная копия, Импорт данных, Обновления, Выйти.</li>
+              </ul>
+              <p>Кнопка смены меню позволяет вернуть привычное меню сайта и обратно.</p>
+            </article>
+            <article class="ui-card">
+              <span class="ui-card-icon" aria-hidden="true">03</span>
+              <h3>Загрузка и оформление</h3>
+              <p>До готовности нового интерфейса показывается экран загрузки, поэтому старый дизайн не мелькает. Слева сверху доступны переключатель светлой/тёмной темы и кнопка «Дизайн».</p>
+              <p>В подвале сайта отображаются версия скрипта, контакты автора, реквизиты добровольной поддержки и ссылка на соглашение.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="features">
+          <div class="section-head">
+            <p class="section-kicker">04 · Все возможности</p>
+            <h2>Разбор всех фишек по шагам работы</h2>
+            <p class="section-lead">Ниже — подробный разбор того, что делает каждая часть скрипта и как ей пользоваться в смене.</p>
+          </div>
+
+          <div class="feature-group" id="feature-acceptance">
+            <div class="group-head">
+              <span class="group-tag">Приёмка</span>
+              <h3>Сканер, озвучка и ячейки</h3>
+              <p>Всё, что превращает рутину приёма заказов на баланс в быстрый поток.</p>
+            </div>
+            <div class="feature-grid">
+              <article class="feature-card">
+                <span class="feature-tag">Автоприём</span>
+                <h4>Сканер ведёт заказ по позициям</h4>
+                <p>В приёмке на баланс каждое сканирование отмечает ровно одно место заказа. Когда отсканированы все места, скрипт автоматически нажимает «Скачать АПП и принять». После загрузки страницы выбирается следующая свободная ячейка.</p>
+                <p class="muted">Быстрая последовательность символов с Enter считается сканированием; обычный ручной ввод остаётся ручным и не запускает автоприём.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Озвучка</span>
+                <h4>Голос называет номер ячейки</h4>
+                <p>При входе в приёмку и при каждом сканировании озвучивается номер активной ячейки — без слова «Ячейка». После успешной приёмки звучит короткий звуковой сигнал.</p>
+                <p class="muted">Озвучка привязана к сканеру: ручной ввод не включает голос и не запускает автоматическое проведение.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Панель</span>
+                <h4>«Ячейка в работе»</h4>
+                <p>Плавающая панель справа показывает активную ячейку, её заполненность и выбранные для приёма заказы. Кнопки «Выбрать ячейку» и «Сбросить» управляют текущей ячейкой; панель можно сворачивать и перетаскивать, а её положение сохраняется.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Ячейки</span>
+                <h4>Три группы ячеек</h4>
+                <p>В сетке выбора есть обычные, габаритные (1г, 2г, …) и крупногабаритные (1кг, 2кг, …). Это разные группы: габаритные не связаны с крупногабаритными. Крупногабаритные назначаются автоматически, габаритные и составные выбираются вручную.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Логика</span>
+                <h4>«Габарит» и «Габарит + обычная»</h4>
+                <p><strong>«Габарит»</strong> выбирает минимальную свободную габаритную ячейку, не занимая обычную ячейку из предложения системы.</p>
+                <p><strong>«Габарит + обычная»</strong> берёт обычную ячейку из предложения (например, 5) и создаёт для неё составную <code>5+г</code>: после приёма занимаются обе. При выдаче, отказе или ручном освобождении снимается занятость и обычной, и габаритной части.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Список</span>
+                <h4>Фильтр, привязка и подсказка по получателю</h4>
+                <p>В приёмке можно отбирать заказы в списке, назначать им ячейку и видеть, что у получателя уже есть заказ на хранении. Подсказка показывает ячейки таких заказов.</p>
+                <p class="muted">Модуль «Подставлять ячейку по получателю» можно выключить в менеджере, если он мешает.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="feature-group" id="feature-issuance">
+            <div class="group-head">
+              <span class="group-tag">Выдача</span>
+              <h3>Карточка заказа, корзина и отчёты</h3>
+              <p>Единый сценарий выдачи: данные заказа, оплата, комментарий, пакеты и отчётность.</p>
+            </div>
+            <div class="feature-grid">
+              <article class="feature-card">
+                <span class="feature-tag">Карточка</span>
+                <h4>Активная выдача</h4>
+                <p>На странице заказа появляется панель с получателем, телефоном, ячейкой и суммой. Кнопка «Провести» запускает штатное проведение сайта, а скрипт подхватывает ответ и обновляет историю, занятость ячеек и кассу.</p>
+                <p class="muted">При оплате доступны кнопки «Наличные», «Карта» и «QR-код».</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Ячейки</span>
+                <h4>Присвоение ячейки в списке выдачи</h4>
+                <p>Если у заказа ещё нет номера ячейки, в списке заказов на выдачу вместо него появляется кнопка «Присвоить». Она открывает сетку ячеек: после выбора заказ со всеми данными сохраняется в ячейке и истории, а занятость, поиск и счётчики обновляются.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Шаблоны</span>
+                <h4>Комментарии и суммы</h4>
+                <p>Кнопки «Сотрудник», «Флаер», «Отказ» и «ЯМ выдача» — это готовые шаблоны комментария и расчёта суммы. В отказе вводятся суммы позиций, затем «Посчитать» (клиент, 10%) или «Посчитать (сотрудник)» (5%).</p>
+                <p class="muted">Все операции — выдача, частичный и полный отказ — проводятся кнопкой «Провести»: скрипт только подставляет нужный комментарий и рассчитывает, сколько взять с клиента. Для частичного отказа уменьшите количество в таблице и нажмите «Провести».</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Яндекс Маркет</span>
+                <h4>Отдельный расчёт выкупа и отказа</h4>
+                <p>Панель «ЯМ выдача» принимает суммы выкупа по позициям и помогает подготовить комментарий для выдачи или отказа. Для отказа можно выбрать расчёт «Клиент (10%)» или «Сотрудник (5%)».</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Сдача</span>
+                <h4>Калькулятор сдачи</h4>
+                <p>В одиночной выдаче справа от оплаты вводится сумма от клиента: скрипт показывает сдачу или недостачу. Подсказка подбирает сумму для ровной сдачи с шагом 50 ₽ и подставляет её по нажатию.</p>
+                <p>В корзине калькулятор есть у каждого заказа, а внизу считается общая сдача по всей корзине с учётом выбранных пакетов.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Корзина</span>
+                <h4>Выдача нескольких заказов подряд</h4>
+                <p>Заказы из корзины показываются карточками: способ оплаты, комментарий, пакеты, сдача и ошибки проведения. Кнопка «Провести все» последовательно проводит оставшиеся заказы, после каждого освобождает ячейку и обновляет историю.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Отчёты</span>
+                <h4>Скриншот и текст выдачи</h4>
+                <p>В одиночной выдаче и корзине доступны кнопки «Скриншот» и «Текст». Скриншот может копироваться в буфер или скачиваться PNG, текст — копироваться. В отчёт входят заказ, получатель, телефон, ячейка, сумма, оплата, комментарий, пакеты и время.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="feature-group" id="feature-accounting">
+            <div class="group-head">
+              <span class="group-tag">Учёт</span>
+              <h3>Касса, история и порядок на складе</h3>
+              <p>Не только выдать заказ, но и понимать, что происходит с деньгами, ячейками и посылками.</p>
+            </div>
+            <div class="feature-grid">
+              <article class="feature-card">
+                <span class="feature-tag">Итоги</span>
+                <h4>«Итоги дня» всегда перед глазами</h4>
+                <p>Блок в левом меню показывает выданные заказы, остаток наличных в кассе, наличные и карту за сегодня. Значения обновляются после операций, инкассаций и корректировок.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">0 ₽</span>
+                <h4>Заказ с нулевой оплатой считается выданным</h4>
+                <p>Успешная выдача с оплатой 0 ₽ или пометкой «Без оплаты» увеличивает счётчик «Выдано заказов». При этом суммы наличных, карты и остаток кассы не меняются. Работает и в одиночной выдаче, и в корзине.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Касса</span>
+                <h4>Полноценная касса со вкладками</h4>
+                <p>В окне кассы видны показатели: наличные в кассе, карта с последней инкассации, суммы за сегодня, неделю и всё время, средний чек. Вкладки: «Операции», «Отчёты и таблицы», «Инкассации», «Корректировки».</p>
+                <ul class="micro-list">
+                  <li>Поиск по получателю, номеру, телефону и комментарию, фильтры по маркетплейсу, способу оплаты и периоду.</li>
+                  <li>Детали операции по нажатию на строку и экспорт операций в CSV.</li>
+                  <li>Инкассации с автоматическим номером и контролем суммы, ручные корректировки «внести/списать».</li>
+                </ul>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Пакеты</span>
+                <h4>Продажа и остаток пакетов</h4>
+                <p>В разделе «Пакеты» задаётся цена, остаток и продажа с оплатой наличными, картой или QR. Продажа проводится через кассу, а последние операции попадают в журнал.</p>
+                <p class="muted">Пакеты можно добавить к одиночному заказу или к заказу в корзине — их стоимость учитывается в расчёте сдачи.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">История</span>
+                <h4>История ячеек и элементов</h4>
+                <p>Вкладка «Актуальные» показывает текущие и недавние записи с штрихкодом, ячейкой, статусом «на хранении» или «выдан», а также кнопками открытия заказа и ручной выдачи. Выданные заказы старше 13 дней переносятся в «Архив».</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Хранение</span>
+                <h4>Адресное хранение</h4>
+                <p>Модальное окно «Адресное хранение» собирает заполненные ячейки в одном месте: количество мест, содержимое, получатель и время приёма. Там можно открыть выдачу, выдать позицию вручную, добавить позицию в ячейку или освободить её.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Получатели</span>
+                <h4>База получателей</h4>
+                <p>Все получатели из истории собираются в таблицу: телефон, количество заказов, активные заказы на хранении, сумма и последний приём. Поиск работает по имени, телефону и номеру заказа, а по нажатию открывается подробная история обращений.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="feature-group" id="feature-design">
+            <div class="group-head">
+              <span class="group-tag">Оформление и данные</span>
+              <h3>Сделать удобно именно себе</h3>
+              <p>Внешний вид, мобильный режим, перенос данных и автообновление.</p>
+            </div>
+            <div class="feature-grid">
+              <article class="feature-card">
+                <span class="feature-tag">Дизайн</span>
+                <h4>Студия оформления</h4>
+                <p>Кнопка «Дизайн» открывает полноэкранную студию с живым предпросмотром приёмки, выдачи, корзины, кассы и раздела «Дополнительно». Можно выбрать светлую или тёмную тему, готовый акцент или свой цвет, смешать два цвета, изменить скругление карточек, панелей, кнопок и полей.</p>
+                <p class="muted">Настройки сохраняются автоматически и применяются сразу.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Иконки</span>
+                <h4>Свой фон и иконки маркетплейсов</h4>
+                <p>В студию можно загрузить собственный фон рабочего стола с настройкой размытия. Для каждого маркетплейса (WB, Ozon, Яндекс Маркет, Авито, Золотое яблоко, AliExpress, КГ и МП) можно загрузить свою иконку PNG, JPG, WebP или GIF; если иконка не загружена, остаётся фирменный цвет.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Сезон</span>
+                <h4>Новогодний режим</h4>
+                <p>С 1 декабря по 31 января включается праздничное оформление: снежинки, зимний пейзаж, шапка на логотипе и баннер. Снеговик реагирует на клик, а на основных кнопках появляются снежные шапки. В студии дизайна сезонную тему можно отключить.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Мобильно</span>
+                <h4>Адаптация для телефона</h4>
+                <p>На узких экранах появляется мобильное меню-шторка, нижняя панель приёмки и полноэкранные модальные окна. Таблицы, списки, кнопки и поля перестраиваются под ширину экрана.</p>
+                <p class="muted">Копирование текста и скриншотов использует буфер обмена или системное меню «Поделиться», если прямое копирование недоступно.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Данные</span>
+                <h4>Резервная копия, импорт и откат</h4>
+                <p>Резервная копия скачивается в JSON: история, ячейки, касса, пакеты, настройки сетки и модулей. Импорт принимает копию MultipointColor и резервные копии старого скрипта «Ассистент Multi-Point 2.0».</p>
+                <p class="muted">Перед заменой данных сохраняется точка отката. Копии перед применением показывают предпросмотр со сводкой.</p>
+              </article>
+              <article class="feature-card">
+                <span class="feature-tag">Обновления</span>
+                <h4>Автообновление с GitHub</h4>
+                <p>В метаданных скрипта прописаны адреса обновления и загрузки с GitHub. В разделе «Дополнительно → Обновления» можно проверить последнюю версию, посмотреть патчноуты всех версий и открыть установку обновления в Tampermonkey. Пользовательские данные и настройки сохраняются.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="modules">
+          <div class="section-head">
+            <p class="section-kicker">05 · Модули</p>
+            <h2>Менеджер модулей</h2>
+            <p class="section-lead">В менеджере можно включать и выключать крупные блоки скрипта. Изменения применяются после нажатия «Сохранить и перезагрузить».</p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="sr-only">Модули MultipointColor и их назначение</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Модуль</th>
+                  <th scope="col">Что отвечает за</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Приём заказов</th><td>Панель «Ячейка в работе», фильтр, привязка, автоприём и голосовая озвучка.</td></tr>
+                <tr><th scope="row">Выдача</th><td>Активная выдача, назначение ячеек и список заказов на выдачу.</td></tr>
+                <tr><th scope="row">Автоподсчёт</th><td>Комментарии, отказы и панель «ЯМ выдача».</td></tr>
+                <tr><th scope="row">Касса и пакеты</th><td>Оплата и пакеты в панели выдачи, списание выручки в кассу.</td></tr>
+                <tr><th scope="row">История ячеек, касса, база получателей</th><td>Раздел истории, окно кассы и база получателей.</td></tr>
+                <tr><th scope="row">Пакеты, база получателей, копия и импорт</th><td>Дополнительные инструменты в меню.</td></tr>
+                <tr><th scope="row">Подставлять ячейку по получателю</th><td>Подсказка и подстановка ячейки, если у получателя уже есть заказ на хранении.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="module-extra">
+            <div>
+              <h3>Перенос данных</h3>
+              <p>Старый скрипт «Ассистент Multi-Point 2.0» и MultipointColor используют одни и те же ключи. Если вы заменили код в том же скрипте Tampermonkey, данные уже на месте. Для отдельной установки используйте кнопку «Перенести данные из старого скрипта» в менеджере или загрузите JSON старой резервной копии.</p>
+            </div>
+            <div>
+              <h3>Положение окон</h3>
+              <p>Если панель уехала за край экрана или мешает, в менеджере есть кнопка «Сбросить положение окон». Она вернёт плавающие панели и модальные окна в исходные позиции.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="sync">
+          <div class="section-head">
+            <p class="section-kicker">06 · Синхронизация</p>
+            <h2>Данные на нескольких устройствах через Яндекс Диск</h2>
+            <p class="section-lead">Если работать нужно с разных компьютеров или телефонов, включите синхронизацию. Файл с данными хранится в папке приложения на вашем Яндекс Диске, а не на стороннем сервере.</p>
+          </div>
+
+          <div class="sync-layout">
+            <div class="sync-steps">
+              <ol class="steps steps-compact">
+                <li class="step">
+                  <div class="step-num" aria-hidden="true">1</div>
+                  <div class="step-body">
+                    <h3>Создайте приложение в Яндекс OAuth</h3>
+                    <p>Откройте <a href="https://oauth.yandex.ru/" target="_blank" rel="noopener noreferrer">oauth.yandex.ru</a>, выберите вариант для доступа к API или отладки и создайте приложение. Укажите название и контактную почту.</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <div class="step-num" aria-hidden="true">2</div>
+                  <div class="step-body">
+                    <h3>Добавьте доступ к папке приложения</h3>
+                    <p>В настройках доступов выберите <strong>«Доступ к папке приложения на Диске»</strong> (разрешение <code>cloud_api:disk.app_folder</code>). Без него синхронизация не сможет читать и записывать файл.</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <div class="step-num" aria-hidden="true">3</div>
+                  <div class="step-body">
+                    <h3>Получите OAuth-токен</h3>
+                    <p>Скопируйте <strong>ClientID</strong> приложения. Client Secret не нужен. Откройте ссылку:</p>
+                    <div class="code-block">
+                      <code>https://oauth.yandex.ru/authorize?response_type=token&amp;client_id=ВАШ_CLIENT_ID</code>
+                    </div>
+                    <p>Войдите в нужный аккаунт, разрешите доступ. После перехода на страницу подтверждения скопируйте из адресной строки значение после <code>access_token=</code> до следующего <code>&amp;</code> — это токен.</p>
+                  </div>
+                </li>
+                <li class="step">
+                  <div class="step-num" aria-hidden="true">4</div>
+                  <div class="step-body">
+                    <h3>Вставьте токен в менеджер скрипта</h3>
+                    <p>Откройте менеджер модулей MultipointColor, вставьте токен в поле <strong>«OAuth-токен Яндекса»</strong>, при необходимости включите <strong>«Автосинхронизация»</strong> и нажмите <strong>«Сохранить и синхронизировать»</strong>. Для ручного запуска используйте «Синхронизировать сейчас».</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <aside class="sync-aside">
+              <h3>Что синхронизируется</h3>
+              <ul class="check-list">
+                <li>История ячеек и элементов.</li>
+                <li>Занятость ячеек и настройки сетки.</li>
+                <li>Касса, пакеты и база получателей.</li>
+                <li>Настройки модулей.</li>
+              </ul>
+              <h3>Что важно помнить</h3>
+              <ul class="check-list">
+                <li>Токен хранится только в текущем браузере и не попадает в резервные копии.</li>
+                <li>Не отправляйте токен другим людям — он даёт доступ к вашему диску.</li>
+                <li>Если токен не указан, синхронизация автоматически не запускается.</li>
+              </ul>
+            </aside>
+          </div>
+        </section>
+
+        <section class="section" id="faq">
+          <div class="section-head">
+            <p class="section-kicker">07 · Вопросы и ошибки</p>
+            <h2>Частые вопросы</h2>
+            <p class="section-lead">Короткие ответы на то, что чаще всего спрашивают перед установкой и во время работы.</p>
+          </div>
+
+          <div class="faq-list">
+            <details>
+              <summary>Это официальный скрипт Мультипоинт?</summary>
+              <p>Нет. MultipointColor — неофициальное расширение для личного удобства. Автор не является представителем, партнёром или аффилированным лицом ООО «Мультипоинт» и маркетплейсов. Скрипт предоставляется «как есть», поэтому проверяйте результат и делайте резервные копии.</p>
+            </details>
+            <details>
+              <summary>Где хранятся данные?</summary>
+              <p>История, ячейки, касса, пакеты и настройки хранятся в хранилище userscript-менеджера в вашем браузере. В резервной копии они сохраняются в JSON. Если включена синхронизация, копия файла лежит в папке приложения на вашем Яндекс Диске.</p>
+            </details>
+            <details>
+              <summary>Почему после переключения модуля ничего не изменилось?</summary>
+              <p>Настройки модулей применяются после перезагрузки страницы. В менеджере нажмите «Сохранить и перезагрузить» и дождитесь перезагрузки кабинета.</p>
+            </details>
+            <details>
+              <summary>Как перенести данные со старого скрипта «Ассистент Multi-Point 2.0»?</summary>
+              <p>Если вы заменили код в том же скрипте Tampermonkey, данные уже доступны — ключи совпадают. Если ставите MultipointColor отдельным скриптом, откройте менеджер модулей и нажмите «Перенести данные из старого скрипта», затем выберите JSON старой резервной копии или используйте буфер переноса.</p>
+            </details>
+            <details>
+              <summary>Как обновить скрипт вручную?</summary>
+              <p>Скачайте свежий файл по кнопке установки или откройте «Дополнительно → Обновления». Обновление откроет страницу установки Tampermonkey — подтвердите замену версии. Пользовательские данные и настройки при обновлении сохраняются, но перед крупными изменениями лучше сделать резервную копию.</p>
+            </details>
+            <details>
+              <summary>Учитывается ли заказ с оплатой 0 ₽ в «Выдано заказов»?</summary>
+              <p>Да. В версии 2.0 успешная выдача с оплатой 0 ₽ или «Без оплаты» увеличивает счётчик выданных заказов. Суммы наличных, карты и остаток кассы при этом не меняются.</p>
+            </details>
+            <details>
+              <summary>Можно ли работать с телефона?</summary>
+              <p>Да, в скрипте есть мобильная адаптация: меню-шторка, нижняя панель приёмки, полноэкранные окна и адаптивные таблицы. Для запуска нужен мобильный браузер с поддержкой userscript-менеджера. Установка на iPhone зависит от возможностей браузера.</p>
+            </details>
+            <details>
+              <summary>Как вернуть привычный вид сайта?</summary>
+              <p>В интерфейсе есть переключатель дизайна и кнопка возврата к старому виду. Также можно отключить лишние модули в менеджере — после перезагрузки останутся только нужные панели.</p>
+            </details>
+            <details>
+              <summary>Панель уехала за край экрана — что делать?</summary>
+              <p>Откройте менеджер модулей и нажмите «Сбросить положение окон». Страница перезагрузится, и плавающие панели вернутся в исходные позиции.</p>
+            </details>
+            <details>
+              <summary>Скрипт не проверяет обновления или не устанавливается с GitHub</summary>
+              <p>Проверьте соединение с GitHub и что скрипт включён в Tampermonkey. Можно скачать файл с этой страницы и установить вручную. Перед заменой версии сохраните резервную копию данных.</p>
+            </details>
+          </div>
+
+          <div class="callout callout-warn">
+            <p><strong>Отказ от ответственности.</strong> Автор не несёт ответственности за возможные последствия использования скрипта: ошибки, расхождения в ячейках, кассе или истории, потерю данных и конфликты с правилами сайта или работодателя. Код и тексты подготовлены с использованием нейросети и могут содержать ошибки. Используйте скрипт осторожно и проверяйте результат.</p>
+          </div>
+        </section>
+
+        <section class="section" id="contacts">
+          <div class="section-head">
+            <p class="section-kicker">08 · Контакты</p>
+            <h2>Связаться с автором</h2>
+            <p class="section-lead">Жалобы, предложения, сообщения об ошибках и вопросы по установке — пишите удобным способом.</p>
+          </div>
+
+          <div class="contact-grid">
+            <a class="contact-card" href="mailto:umpelevnikita98@gmail.com">
+              <span class="contact-label">Почта</span>
+              <strong>umpelevnikita98@gmail.com</strong>
+              <span class="contact-note">Жалобы и предложения</span>
+            </a>
+            <a class="contact-card" href="https://vk.ru/nitronron" target="_blank" rel="noopener noreferrer">
+              <span class="contact-label">ВКонтакте</span>
+              <strong>vk.ru/nitronron</strong>
+              <span class="contact-note">Личные сообщения автору</span>
+            </a>
+            <a class="contact-card" href="https://github.com/NikitaUmpelev/MultiPointColor" target="_blank" rel="noopener noreferrer">
+              <span class="contact-label">GitHub</span>
+              <strong>NikitaUmpelev / MultiPointColor</strong>
+              <span class="contact-note">Исходный код и обновления</span>
+            </a>
+            <div class="contact-card contact-card-donate">
+              <span class="contact-label">Добровольная поддержка</span>
+              <strong>Озон Банк · +7949991309</strong>
+              <button type="button" class="copy-mini" data-copy="+7949991309">Копировать номер</button>
+              <span class="contact-note">Перевод — добровольная поддержка автора, не оплата услуг.</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">MC</span>
+        <div>
+          <strong>MultipointColor</strong>
+          <p>Неофициальное расширение для операторов ПВЗ. Версия 2.0 · сайт 1.10.2.</p>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="#install">Установка</a>
+        <a href="#features">Возможности</a>
+        <a href="#faq">Вопросы</a>
+        <a href="#contacts">Контакты</a>
+      </div>
+      <p class="footer-legal">Материал носит информационный характер. Автор не связан с ООО «Мультипоинт», маркетплейсами и их партнёрами. Используйте скрипт осторожно и под свою ответственность.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
