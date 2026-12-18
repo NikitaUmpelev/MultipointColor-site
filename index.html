@@ -1,14 +1,14 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MultipointColor 2.1 — установка и все возможности скрипта для ПВЗ</title>
-  <meta name="description" content="Полная инструкция по установке MultipointColor 2.1: приёмка со сканером, выдача и корзина, касса, история ячеек, дизайн, синхронизация с Яндекс Диском, резервные копии и контакты автора.">
+  <title>MultipointColor 2.2 — установка и все возможности скрипта для ПВЗ</title>
+  <meta name="description" content="Полная инструкция по установке MultipointColor 2.2: приёмка со сканером, выдача и корзина, касса, история ячеек, дизайн, синхронизация с Яндекс Диском, резервные копии и контакты автора.">
   <meta name="theme-color" content="#0b0d1a">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MultipointColor 2.1 — инструкция по установке и все возможности">
-  <meta property="og:description" content="Что умеет userscript MultipointColor 2.1, как его установить и настроить синхронизацию. Контакты автора и ссылки на скачивание.">
+  <meta property="og:title" content="MultipointColor 2.2 — инструкция по установке и все возможности">
+  <meta property="og:description" content="Что умеет userscript MultipointColor 2.2, как его установить и настроить синхронизацию. Контакты автора и ссылки на скачивание.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -48,7 +48,7 @@
     <section class="hero" id="top">
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Версия 2.1 · совместимость с сайтом 1.10.2</p>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Версия 2.2 · совместимость с сайтом 1.10.2</p>
           <h1>MultipointColor</h1>
           <p class="hero-lead">Рабочий стол оператора пункта выдачи, собранный вокруг реальных задач смены: быстрая приёмка, выдача без лишних кликов, понятная касса и порядок в ячейках.</p>
           <div class="hero-actions">
@@ -68,7 +68,7 @@
           <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
 
           <ul class="hero-facts" aria-label="Коротко о скрипте">
-            <li><strong>2.1</strong><span>стабильный релиз</span></li>
+            <li><strong>2.2</strong><span>стабильный релиз</span></li>
             <li><strong>7</strong><span>модулей в менеджере</span></li>
             <li><strong>0 ₽</strong><span>заказ тоже считается выданным</span></li>
             <li><strong>GitHub</strong><span>автообновление</span></li>
@@ -80,7 +80,7 @@
             <div class="console-bar">
               <span class="console-dots"><i></i><i></i><i></i></span>
               <span class="console-title">MultiPoint · Выдача заказа</span>
-              <span class="console-version">v2.1</span>
+              <span class="console-version">v2.2</span>
             </div>
             <div class="console-body">
               <aside class="mock-side">
@@ -169,7 +169,7 @@
           <div class="about-grid">
             <div class="about-copy">
               <p>Скрипт работает на <strong>operator.multi-point.org</strong> и <strong>operator.multi-point.net</strong>, запускается в Tampermonkey или другом userscript-менеджере и обновляется с GitHub. Данные хранятся в вашем браузере, а при желании — синхронизируются через ваш Яндекс Диск.</p>
-              <p>В версию 2.1 вошёл весь функционал предыдущих сборок: автоприём со сканером и голосовой озвучкой, обычные, габаритные, крупногабаритные и составные ячейки, выдача, корзина, касса, пакеты, история, база получателей, резервные копии, темы, студия оформления, новогодний режим и мобильная адаптация.</p>
+              <p>В версию 2.2 вошёл весь функционал предыдущих сборок: автоприём со сканером и голосовой озвучкой, обычные, габаритные, крупногабаритные и составные ячейки, выдача, корзина, касса, пакеты, история, база получателей, резервные копии, темы, студия оформления, новогодний режим и мобильная адаптация.</p>
             </div>
             <div class="note-card">
               <p class="note-title">Важно понимать</p>
@@ -390,6 +390,7 @@
                 <span class="feature-tag">Шаблоны</span>
                 <h4>Комментарии и суммы</h4>
                 <p>Кнопки «Сотрудник», «Флаер», «Отказ» и «ЯМ выдача» — это готовые шаблоны комментария и расчёта суммы. В отказе вводятся суммы позиций, затем «Посчитать» (клиент, 10%) или «Посчитать (сотрудник)» (5%).</p>
+                <p>Для Wildberries рядом со стандартным отказом добавлен модуль «Отказ 5% ВБ»: он доступен при стоимости заказа от 250 ₽, принимает суммы позиций на отказ и считает сумму для комментария по формуле C = A × 20 − B, D = ceil(C / 20) при C ≥ 5000 или ceil(C / 10) при C < 5000, E = ceil(D / 2) для сотрудника.</p>
                 <p class="muted">Все операции — выдача, частичный и полный отказ — проводятся кнопкой «Провести»: скрипт только подставляет нужный комментарий и рассчитывает, сколько взять с клиента. Для частичного отказа уменьшите количество в таблице и нажмите «Провести».</p>
               </article>
               <article class="feature-card">
@@ -710,7 +711,7 @@
         <span class="brand-mark" aria-hidden="true">MC</span>
         <div>
           <strong>MultipointColor</strong>
-          <p>Неофициальное расширение для операторов ПВЗ. Версия 2.1 · сайт 1.10.2.</p>
+          <p>Неофициальное расширение для операторов ПВЗ. Версия 2.2 · сайт 1.10.2.</p>
         </div>
       </div>
       <div class="footer-links">

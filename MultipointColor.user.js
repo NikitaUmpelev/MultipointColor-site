@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MultipointColor v.1 BETA
 // @namespace    http://tampermonkey.net/
-// @version      2.1
-// @description  MultipointColor 2.1 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
+// @version      2.2
+// @description  MultipointColor 2.2 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
 // @downloadURL  https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @updateURL    https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @match        https://operator.multi-point.org/*
@@ -240,7 +240,7 @@
                 return String(GM_info.script.version);
             }
         } catch (e) { /* вне Tampermonkey используем значение ниже */ }
-        return '2.1';
+        return '2.2';
     })();
     const IS_TEST_BUILD = /-testing$/i.test(SCRIPT_VERSION);
     const UPDATE_FILE_NAME = IS_TEST_BUILD ? 'MultipointColor-testing.user.js' : 'MultipointColor.user.js';
@@ -257,6 +257,17 @@
         return UPDATE_FALLBACK_URL;
     })();
     const SCRIPT_CHANGELOG = [
+        {
+            version: '2.2',
+            date: '18.12.2026',
+            title: 'Модуль «Отказ 5% ВБ»',
+            items: [
+                'В блоке шаблонов рядом со стандартным отказом добавлен модуль «Отказ 5% ВБ» с кнопками «Посчитать» и «Посчитать (сотрудник)».',
+                'Расчёт: A — стоимость заказа до отказа, B — сумма введённых позиций на отказ; C = A × 20 − B. Если C ≥ 5000, D = ceil(C / 20), иначе D = ceil(C / 10); E = ceil(D / 2). В комментарий пишется D, а для сотрудника — E.',
+                'Модуль работает только для Wildberries и стоимости заказа от 250 ₽; иначе показывает ошибку. Формат комментария сохранён как у стандартного отказа.',
+                'Модуль также добавлен в карточки заказов в корзине.'
+            ]
+        },
         {
             version: '2.1',
             date: '18.12.2026',
@@ -1242,6 +1253,7 @@
             .mp-op-issuance { border-left-color: var(--mpc-warning); }
             .mp-op-templates { border-left-color: var(--mpc-primary); }
             .mp-op-refusal { border-left-color: var(--mpc-danger); }
+            .mp-op-wb5 { border-left-color: #cb11ab; }
             .mp-op-yandex { border-left-color: #d4a017; }
             .mp-op-cash { border-left-color: var(--mpc-success); }
             .mp-op-packages { border-left-color: var(--mpc-violet); }
@@ -1259,6 +1271,8 @@
             .mp-op-btn.danger:hover { background: #fbe2e1; }
             .mp-op-btn.yandex { background: var(--mpc-warning-soft); color: #7a5a00; border-color: var(--mpc-warning-line); }
             .mp-op-btn.yandex:hover { background: #ffefc4; }
+            .mp-op-btn.wb5 { background: #f8e8f8; color: #8a1c7c; border-color: #eac9ea; }
+            .mp-op-btn.wb5:hover { background: #f3d7f3; }
 
             .mp-op-refusal-row, .mp-op-yandex-row { display: flex; align-items: center; margin-bottom: 7px; gap: 6px; }
             .mp-op-refusal-row input, .mp-op-yandex-row input {
@@ -6386,6 +6400,30 @@
         return total ? toNumber(total.value) : 0;
     }
 
+    function getWb5RefusalError(baseSum, marketplace) {
+        if (marketplace !== 'ВБ') return 'Модуль «Отказ 5% ВБ» доступен только для заказов Wildberries.';
+        if ((Number(baseSum) || 0) < 250) return 'Стоимость заказа до отказа должна быть не меньше 250 ₽.';
+        return '';
+    }
+
+    function calcWb5Refusal(baseSum, refusedSum, isEmployee) {
+        const A = Number(baseSum) || 0;
+        const B = Number(refusedSum) || 0;
+        const C = Math.round((A * 20 - B) * 100) / 100;
+        const D = Math.ceil((C >= 5000 ? C / 20 : C / 10) - 1e-9);
+        const E = Math.ceil(D / 2);
+        return { A, B, C, D, E, taken: isEmployee ? E : D };
+    }
+
+    function buildWb5RefusalComment({ nz, kf, count, mp, baseSum, refusedSum, isEmployee }) {
+        const kv = Math.max(0, kf - count);
+        if (kf <= count) {
+            return `${nz} товаров ${mp} выдано 0 из ${kf}, взято 0р, полный отказ на месте`;
+        }
+        const { taken } = calcWb5Refusal(baseSum, refusedSum, isEmployee);
+        return `${nz} товаров ${mp} выдано ${kv} из ${kf}, взято ${taken}р, частичный отказ на месте${isEmployee ? ' (сотрудник)' : ''}`;
+    }
+
     function getPaymentMethod() {
         const checked = document.querySelector('#form input[name="payment_method"]:checked, input[name="payment_method"]:checked');
         return checked ? checked.value : '';
@@ -6575,6 +6613,21 @@
                     section.classList.toggle('mp-hidden');
                     const yandex = document.getElementById('mp-op-yandex-section');
                     if (yandex) yandex.classList.add('mp-hidden');
+                    const wb5 = document.getElementById('mp-op-wb5-section');
+                    if (wb5) wb5.classList.add('mp-hidden');
+                };
+                return;
+            }
+
+            if (type === 'wb5') {
+                btn.onclick = () => {
+                    const section = document.getElementById('mp-op-wb5-section');
+                    if (!section) return;
+                    section.classList.toggle('mp-hidden');
+                    const refusal = document.getElementById('mp-op-refusal-section');
+                    if (refusal) refusal.classList.add('mp-hidden');
+                    const yandex = document.getElementById('mp-op-yandex-section');
+                    if (yandex) yandex.classList.add('mp-hidden');
                 };
                 return;
             }
@@ -6586,6 +6639,8 @@
                     section.classList.toggle('mp-hidden');
                     const refusal = document.getElementById('mp-op-refusal-section');
                     if (refusal) refusal.classList.add('mp-hidden');
+                    const wb5 = document.getElementById('mp-op-wb5-section');
+                    if (wb5) wb5.classList.add('mp-hidden');
                 };
                 return;
             }
@@ -6693,6 +6748,89 @@
 
         const std = document.getElementById('mp-op-refusal-standard');
         const emp = document.getElementById('mp-op-refusal-employee');
+        if (std) std.onclick = () => calculate(false);
+        if (emp) emp.onclick = () => calculate(true);
+    }
+
+    function wireWb5RefusalPanel() {
+        const container = document.getElementById('mp-op-wb5-inputs');
+        const closeBtn = document.getElementById('mp-op-wb5-close');
+        if (!container) return;
+
+        function updateRowButtons() {
+            const rows = container.querySelectorAll('.mp-op-refusal-row');
+            rows.forEach((row, index) => {
+                const btn = row.querySelector('button');
+                if (!btn) return;
+                if (index === rows.length - 1) {
+                    btn.className = 'mp-op-refusal-add-btn';
+                    btn.innerText = '+';
+                    btn.type = 'button';
+                    btn.onclick = () => {
+                        const newRow = document.createElement('div');
+                        newRow.className = 'mp-op-refusal-row';
+                        newRow.innerHTML = `<input type="number" placeholder="Сумма позиции" class="mp-op-wb5-val" />
+                            <button class="mp-op-refusal-add-btn" type="button">+</button>`;
+                        container.appendChild(newRow);
+                        updateRowButtons();
+                        const input = newRow.querySelector('input');
+                        if (input) input.focus();
+                    };
+                } else {
+                    btn.className = 'mp-op-refusal-del-btn';
+                    btn.innerText = '✖';
+                    btn.onclick = () => {
+                        row.remove();
+                        updateRowButtons();
+                    };
+                }
+            });
+        }
+        updateRowButtons();
+
+        if (closeBtn) {
+            closeBtn.onclick = () => {
+                const section = document.getElementById('mp-op-wb5-section');
+                if (section) section.classList.add('mp-hidden');
+            };
+        }
+
+        function calculate(isEmployeeType) {
+            const base = getBaseSum();
+            const mp = getMpShortText();
+            const validationError = getWb5RefusalError(base, mp);
+            if (validationError) {
+                alert(validationError);
+                return;
+            }
+
+            const inputs = container.querySelectorAll('.mp-op-wb5-val');
+            let sumValues = 0;
+            let count = 0;
+            inputs.forEach(input => {
+                const val = toNumber(input.value);
+                if (val > 0) {
+                    sumValues += val;
+                    count++;
+                }
+            });
+            if (count === 0) {
+                alert('Введите хотя бы одну сумму позиций отказа.');
+                return;
+            }
+
+            const { nz, kf } = getHeaderData();
+            const comment = buildWb5RefusalComment({
+                nz, kf, count, mp, baseSum: base, refusedSum: sumValues, isEmployee: isEmployeeType
+            });
+            setCommentValue(comment);
+            const section = document.getElementById('mp-op-wb5-section');
+            if (section) section.classList.add('mp-hidden');
+            showNotification('Комментарий подставлен. Для частичного отказа уменьшите количество и нажмите «Провести».', 'warn');
+        }
+
+        const std = document.getElementById('mp-op-wb5-standard');
+        const emp = document.getElementById('mp-op-wb5-employee');
         if (std) std.onclick = () => calculate(false);
         if (emp) emp.onclick = () => calculate(true);
     }
@@ -7633,6 +7771,7 @@
                         <button type="button" class="mp-op-btn" data-type="employee">Сотрудник</button>
                         <button type="button" class="mp-op-btn" data-type="flyer">Флаер</button>
                         <button type="button" class="mp-op-btn danger" data-type="refusal">Отказ</button>
+                        <button type="button" class="mp-op-btn wb5" data-type="wb5">Отказ 5% ВБ</button>
                         <button type="button" class="mp-op-btn yandex" data-type="yandex">🟡 ЯМ выдача</button>
                     ` : ''}
                 </div>
@@ -7656,6 +7795,24 @@
                     <button type="button" id="mp-op-refusal-employee">Посчитать (сотрудник)</button>
                 </div>
                 <div class="mp-op-hint">Это расчёт комментария и суммы: при необходимости уменьшите количество в таблице и нажмите «Провести».</div>
+            </div>
+
+            <div class="mp-op-section mp-op-refusal mp-op-wb5 mp-hidden" id="mp-op-wb5-section">
+                <div class="mp-op-section-title">
+                    <span>Отказ 5% ВБ</span>
+                    <span class="mp-op-close-x" id="mp-op-wb5-close">✖</span>
+                </div>
+                <div id="mp-op-wb5-inputs">
+                    <div class="mp-op-refusal-row">
+                        <input type="number" placeholder="Сумма позиции" class="mp-op-wb5-val" />
+                        <button class="mp-op-refusal-add-btn" type="button">+</button>
+                    </div>
+                </div>
+                <div class="mp-op-refusal-actions">
+                    <button type="button" id="mp-op-wb5-standard">Посчитать</button>
+                    <button type="button" id="mp-op-wb5-employee">Посчитать (сотрудник)</button>
+                </div>
+                <div class="mp-op-hint">Только для Wildberries от 250 ₽. Введите суммы позиций на отказ.</div>
             </div>
 
             <div class="mp-op-section mp-op-yandex mp-hidden" id="mp-op-yandex-section">
@@ -7775,6 +7932,7 @@
         if (showIssuance) populateIssuanceSection();
         if (showTemplates) wireTemplateButtons();
         if (showTemplates) wireRefusalPanel();
+        if (showTemplates) wireWb5RefusalPanel();
         if (showTemplates) wireYandexPanel();
         if (showCash) wireCashButtons();
         if (showCash) wirePackagesSection();
@@ -8243,7 +8401,7 @@
             </div>
             <h2>Обновления</h2>
             <p class="mp-muted" style="margin-top:0;">Проверка идёт по файлу в GitHub. Обновление устанавливается через Tampermonkey: откроется его страница установки, где нужно подтвердить замену версии. Данные и настройки сохраняются.</p>
-            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.1. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
+            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.2. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
             <div class="mp-upd-status-card" id="mp-upd-card">
                 <div class="mp-upd-status-top">
                     <div>
@@ -11951,6 +12109,7 @@
                 <button type="button" data-gen="employee">Сотрудник</button>
                 <button type="button" data-gen="flyer">Флаер</button>
                 <button type="button" data-gen="refusal">Отказ</button>
+                <button type="button" data-gen="wb5">Отказ 5% ВБ</button>
                 <button type="button" data-gen="yandex">ЯМ</button>
 
             </div>
@@ -11961,6 +12120,15 @@
                 <div class="mp-cart-sub-actions">
                     <button type="button" data-refuse="std">Посчитать</button>
                     <button type="button" data-refuse="emp">Посчитать (сотрудник)</button>
+                </div>
+            </div>
+            <div class="mp-cart-sub mp-cart-wb5 mp-hidden">
+                <div class="mp-cart-rows">
+                    <div class="mp-cart-row"><input type="number" class="mp-cart-wb5-val" placeholder="Сумма позиции отказа"><button type="button">+</button></div>
+                </div>
+                <div class="mp-cart-sub-actions">
+                    <button type="button" data-wb5="std">Посчитать</button>
+                    <button type="button" data-wb5="emp">Посчитать (сотрудник)</button>
                 </div>
             </div>
             <div class="mp-cart-sub mp-cart-yandex mp-hidden">
@@ -12024,6 +12192,7 @@
         if (shotBtn) shotBtn.onclick = () => copyCartScreenshot(card, shotBtn);
         if (textBtn) textBtn.onclick = () => copyCartComment(card, textBtn);
         const refusalPanel = card.querySelector('.mp-cart-refusal');
+        const wb5Panel = card.querySelector('.mp-cart-wb5');
         const yandexPanel = card.querySelector('.mp-cart-yandex');
         const yandexChoice = card.querySelector('.mp-cart-yandex-choice');
         const refreshCommentChange = () => {
@@ -12067,6 +12236,7 @@
             update();
         };
         setupRows(card.querySelector('.mp-cart-refusal .mp-cart-rows'), 'mp-cart-refuse-val');
+        setupRows(card.querySelector('.mp-cart-wb5 .mp-cart-rows'), 'mp-cart-wb5-val');
         setupRows(card.querySelector('.mp-cart-yandex .mp-cart-rows'), 'mp-cart-yandex-val');
 
         const calcRefusal = (isEmployee) => {
@@ -12101,6 +12271,32 @@
 
         card.querySelector('[data-refuse="std"]').onclick = () => calcRefusal(false);
         card.querySelector('[data-refuse="emp"]').onclick = () => calcRefusal(true);
+
+        const calcCartWb5 = (isEmployee) => {
+            const validationError = getWb5RefusalError(ctx.sum, ctx.mp);
+            if (validationError) {
+                alert(validationError);
+                return;
+            }
+            const values = [];
+            wb5Panel.querySelectorAll('.mp-cart-wb5-val').forEach(input => {
+                const v = toNumber(input.value);
+                if (v > 0) values.push(v);
+            });
+            if (!values.length) {
+                alert('Введите хотя бы одну сумму позиций отказа.');
+                return;
+            }
+            const refusedSum = values.reduce((a, b) => a + b, 0);
+            const comment = buildWb5RefusalComment({
+                nz: ctx.num, kf: ctx.kf, count: values.length, mp: ctx.mp,
+                baseSum: ctx.sum, refusedSum, isEmployee
+            });
+            setComment(comment);
+            wb5Panel.classList.add('mp-hidden');
+        };
+        card.querySelector('[data-wb5="std"]').onclick = () => calcCartWb5(false);
+        card.querySelector('[data-wb5="emp"]').onclick = () => calcCartWb5(true);
 
         let yandexAction = null;
 
@@ -12166,12 +12362,22 @@
 
                 if (type === 'refusal') {
                     refusalPanel.classList.toggle('mp-hidden');
+                    wb5Panel.classList.add('mp-hidden');
                     yandexPanel.classList.add('mp-hidden');
+                    return;
+                }
+                if (type === 'wb5') {
+                    wb5Panel.classList.toggle('mp-hidden');
+                    refusalPanel.classList.add('mp-hidden');
+                    yandexPanel.classList.add('mp-hidden');
+                    yandexChoice.classList.add('mp-hidden');
+                    yandexAction = null;
                     return;
                 }
                 if (type === 'yandex') {
                     yandexPanel.classList.toggle('mp-hidden');
                     refusalPanel.classList.add('mp-hidden');
+                    wb5Panel.classList.add('mp-hidden');
                     yandexChoice.classList.add('mp-hidden');
                     yandexAction = null;
                     return;
