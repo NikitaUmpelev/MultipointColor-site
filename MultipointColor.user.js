@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MultipointColor v.1 BETA
 // @namespace    http://tampermonkey.net/
-// @version      2.0
-// @description  MultipointColor 2.0 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
+// @version      2.1
+// @description  MultipointColor 2.1 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
 // @downloadURL  https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @updateURL    https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @match        https://operator.multi-point.org/*
@@ -240,7 +240,7 @@
                 return String(GM_info.script.version);
             }
         } catch (e) { /* вне Tampermonkey используем значение ниже */ }
-        return '2.0';
+        return '2.1';
     })();
     const IS_TEST_BUILD = /-testing$/i.test(SCRIPT_VERSION);
     const UPDATE_FILE_NAME = IS_TEST_BUILD ? 'MultipointColor-testing.user.js' : 'MultipointColor.user.js';
@@ -257,6 +257,18 @@
         return UPDATE_FALLBACK_URL;
     })();
     const SCRIPT_CHANGELOG = [
+        {
+            version: '2.1',
+            date: '18.12.2026',
+            title: 'Калькулятор сдачи из комментария и чистое меню',
+            items: [
+                'Калькулятор сдачи теперь учитывает сумму «взято …р» из комментария: если она указана, к оплате берётся она, иначе — фактическая сумма заказа; стоимость выбранных пакетов добавляется в обоих случаях.',
+                'Расчёт из комментария работает в одиночной выдаче, в карточке каждого заказа в корзине и в общем расчёте сдачи корзины; при изменении комментария значения пересчитываются сразу.',
+                'Исправлено дублирование пунктов левого меню: оно строится один раз и не дублируется при повторной инициализации.',
+                'Полностью удалён шаблон комментария «Сво»; все операции проводятся кнопкой «Провести», а шаблоны только подставляют комментарий и сумму.',
+                'Версия 2.1 — функции 2.0 сохранены.'
+            ]
+        },
         {
             version: '2.0',
             date: '17.12.2026',
@@ -6898,6 +6910,15 @@
         return Math.max(0, Math.round((base + qty * price) * 100) / 100);
     }
 
+    function getSingleChangeDue() {
+        const commentEl = document.getElementById('mp-op-comment');
+        const taken = commentEl ? parseTakenFromComment(commentEl.value) : null;
+        const base = (taken === null || taken === undefined) ? getBaseSum() : Math.max(0, Number(taken) || 0);
+        const qty = typeof getPackagesQty === 'function' ? getPackagesQty() : 0;
+        const price = toNumber(getPackagesState().price);
+        return Math.max(0, Math.round((base + qty * price) * 100) / 100);
+    }
+
     function updateCashButtons() {
         if (!orderPanel) return;
         const current = getPaymentMethod();
@@ -7746,6 +7767,7 @@
             panelComment.addEventListener('input', () => {
                 const nf = document.querySelector('#form input[name="comment"], #form textarea[name="comment"]');
                 if (nf) nf.value = panelComment.value;
+                refreshChangeCalc(orderPanel);
             });
         }
 
@@ -7758,7 +7780,7 @@
         if (showCash) wirePackagesSection();
         if (showCash) {
             const changeBox = orderPanel.querySelector('.mp-op-change-box .mp-change-box');
-            wireChangeBox(changeBox, getSinglePayableSum);
+            wireChangeBox(changeBox, getSingleChangeDue);
         }
 
         const execBtn = document.getElementById('mp-op-execute-btn');
@@ -8221,7 +8243,7 @@
             </div>
             <h2>Обновления</h2>
             <p class="mp-muted" style="margin-top:0;">Проверка идёт по файлу в GitHub. Обновление устанавливается через Tampermonkey: откроется его страница установки, где нужно подтвердить замену версии. Данные и настройки сохраняются.</p>
-            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.0. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
+            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.1. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
             <div class="mp-upd-status-card" id="mp-upd-card">
                 <div class="mp-upd-status-top">
                     <div>
@@ -11556,7 +11578,7 @@
                     <div class="mp-cart-total-sub"></div>
                 </div>
                 <div class="mp-cart-total-change">${buildChangeBoxHtml('Сдача со всей корзины')}</div>`;
-            wireChangeBox(totalBox.querySelector('.mp-change-box'), getCartTotalDue);
+            wireChangeBox(totalBox.querySelector('.mp-change-box'), getCartTotalChangeDue);
             wrap.appendChild(totalBox);
 
             const footer = document.createElement('div');
@@ -11713,6 +11735,18 @@
         return Math.max(0, Math.round((base + qty * price) * 100) / 100);
     }
 
+    function getCartCardChangeDue(card) {
+        if (!card) return 0;
+        const ctx = card.__mpCtx || {};
+        const commentEl = card.querySelector('.mp-cart-comment');
+        const taken = commentEl ? parseTakenFromComment(commentEl.value) : null;
+        const base = (taken === null || taken === undefined) ? Math.max(0, Number(ctx.sum) || 0) : Math.max(0, Number(taken) || 0);
+        const packInput = card.querySelector('.mp-cart-pack-qty');
+        const qty = Math.max(0, Math.floor(toNumber(packInput ? packInput.value : 0)));
+        const price = toNumber(getPackagesState().price);
+        return Math.max(0, Math.round((base + qty * price) * 100) / 100);
+    }
+
     function getCartActiveCards() {
         return Array.from(document.querySelectorAll('#mp-cart-ui .mp-cart-item'))
             .filter(card => !card.classList.contains('mp-cart-done'));
@@ -11721,6 +11755,11 @@
     function getCartTotalDue() {
         return Math.round(getCartActiveCards()
             .reduce((sum, card) => sum + getCartCardPayable(card), 0) * 100) / 100;
+    }
+
+    function getCartTotalChangeDue() {
+        return Math.round(getCartActiveCards()
+            .reduce((sum, card) => sum + getCartCardChangeDue(card), 0) * 100) / 100;
     }
 
     function updateCartTotalBox() {
@@ -11957,7 +11996,7 @@
             </div>`;
 
         const cardChangeBox = card.querySelector('.mp-cart-side .mp-change-box');
-        wireChangeBox(cardChangeBox, () => getCartCardPayable(card));
+        wireChangeBox(cardChangeBox, () => getCartCardChangeDue(card));
 
         let method = methods.includes('cash') ? 'cash' : (methods[0] || '');
 
@@ -11987,8 +12026,17 @@
         const refusalPanel = card.querySelector('.mp-cart-refusal');
         const yandexPanel = card.querySelector('.mp-cart-yandex');
         const yandexChoice = card.querySelector('.mp-cart-yandex-choice');
+        const refreshCommentChange = () => {
+            refreshChangeCalc(card);
+            updateCartTotalBox();
+        };
+        if (commentEl) {
+            commentEl.addEventListener('input', refreshCommentChange);
+            commentEl.addEventListener('change', refreshCommentChange);
+        }
         const setComment = (text) => {
             if (commentEl) commentEl.value = text;
+            refreshCommentChange();
         };
 
         const setupRows = (container, inputClass) => {
