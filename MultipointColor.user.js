@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MultipointColor v.1 BETA
 // @namespace    http://tampermonkey.net/
-// @version      2.2
-// @description  MultipointColor 2.2 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
+// @version      2.3
+// @description  MultipointColor 2.3 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
 // @downloadURL  https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @updateURL    https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @match        https://operator.multi-point.org/*
@@ -240,7 +240,7 @@
                 return String(GM_info.script.version);
             }
         } catch (e) { /* вне Tampermonkey используем значение ниже */ }
-        return '2.2';
+        return '2.3';
     })();
     const IS_TEST_BUILD = /-testing$/i.test(SCRIPT_VERSION);
     const UPDATE_FILE_NAME = IS_TEST_BUILD ? 'MultipointColor-testing.user.js' : 'MultipointColor.user.js';
@@ -257,6 +257,18 @@
         return UPDATE_FALLBACK_URL;
     })();
     const SCRIPT_CHANGELOG = [
+        {
+            version: '2.3',
+            date: '20.12.2026',
+            title: 'Озвучка и фиксация габаритных ячеек, ячейка в выдаче и тёмное окно обновлений',
+            items: [
+                'Озвучка габаритных и составных ячеек: «1 габарит» и «1 плюс габарит»; голосом сообщается любое изменение активной ячейки — при выборе в сетке, кнопками, автоматически и при сканировании.',
+                'Кнопки «Габарит» и «Габарит+обычная» теперь фиксируют выбранную ячейку: можно сканировать несколько заказов подряд; фиксация сохраняется после принятия и снимается повторным нажатием кнопки или кнопкой «Сбросить ячейку».',
+                'В одиночной выдаче и в карточках корзины добавлен крупный блок с номером ячейки — как в списке заказов на выдачу.',
+                'Исправлены слишком яркие цвета окна обновлений в тёмной теме, включая состояние «доступно обновление».',
+                'Версия 2.3 — функции 2.2 сохранены.'
+            ]
+        },
         {
             version: '2.2',
             date: '18.12.2026',
@@ -1424,6 +1436,32 @@
                 font-size: 11.5px; color: #7a5a00; margin-bottom: 8px; line-height: 1.45;
             }
             .mp-op-cell-value { color: var(--mpc-primary); font-weight: 700; }
+            .mp-cell-big-card {
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                min-width: 86px; padding: 8px 12px; border-radius: 13px;
+                border: 1px solid var(--mpc-primary-line); background: var(--mpc-primary-soft);
+                color: var(--mpc-primary-2); text-align: center; line-height: 1; flex: 0 0 auto;
+                box-sizing: border-box;
+            }
+            .mp-cell-big-card b { font-size: 36px; font-weight: 850; letter-spacing: -.04em; word-break: break-word; }
+            .mp-cell-big-card span {
+                margin-top: 4px; font-size: 9px; font-weight: 750; text-transform: uppercase;
+                letter-spacing: .08em; color: var(--mpc-ink-3);
+            }
+            .mp-cell-big-card.none { background: var(--mpc-surface-3); border-color: var(--mpc-line); color: var(--mpc-ink-3); }
+            .mp-cell-big-card.none b { font-size: 26px; }
+            .mp-op-cell-banner {
+                display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+                padding: 10px 12px; border-radius: var(--mpc-radius-2);
+                background: var(--mpc-surface); border: 1px solid var(--mpc-line);
+                border-left: 3px solid var(--mpc-primary);
+            }
+            .mp-op-cell-banner-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+            .mp-op-cell-banner-text b { font-size: 12px; color: var(--mpc-ink); }
+            .mp-op-cell-banner-text span { font-size: 11px; color: var(--mpc-ink-2); line-height: 1.35; }
+            .mp-cart-top .mp-cell-big-card { min-width: 68px; padding: 6px 8px; border-radius: 11px; }
+            .mp-cart-top .mp-cell-big-card b { font-size: 28px; }
+            .mp-cart-top .mp-cell-big-card span { font-size: 8px; }
             .mp-op-item-info { font-size: 11px; color: var(--mpc-ink-3); line-height: 1.45; }
             .mp-op-hint { font-size: 11px; color: var(--mpc-ink-3); margin-top: 7px; }
 
@@ -4635,9 +4673,15 @@
 
     let pendingAcceptCtx = null;
     let pendingHandoverCtx = null;
+    const ACCEPT_CELL_MODE_KEY = 'mp_accept_cell_mode';
     let activeAcceptCell = normalizeCellName(GM.get('activeCellForNextOrder', null)) || null;
-    let manualAcceptCell = false;
-    let acceptCellMode = 'auto';
+    const savedAcceptCellMode = activeAcceptCell ? String(GM.get(ACCEPT_CELL_MODE_KEY, 'auto') || 'auto') : 'auto';
+    const restoredPinnedMode = (
+        (savedAcceptCellMode === 'gabarit' && isGabCell(activeAcceptCell)) ||
+        (savedAcceptCellMode === 'combined' && isCombinedCell(activeAcceptCell))
+    ) ? savedAcceptCellMode : 'auto';
+    let manualAcceptCell = restoredPinnedMode !== 'auto';
+    let acceptCellMode = restoredPinnedMode;
     let autoAcceptInFlight = false;
     let scannerSelecting = false;
     let scannerAcceptResetTimer = null;
@@ -5151,19 +5195,23 @@
         const gabaritBtn = acceptPanel.querySelector('#mp-accept-gabarit');
         const combinedBtn = acceptPanel.querySelector('#mp-accept-combined');
         const combinedActive = parseCombinedCellName(activeAcceptCell);
-        if (titleEl) {
-            titleEl.textContent = activeAcceptCell ? '📍 Ячейка: ' + activeAcceptCell : '📍 Ячейка в работе';
-        }
-        if (placementRow) placementRow.classList.toggle('mp-hidden', acceptMode === 'storage');
         const gabaritOn = !!activeAcceptCell && acceptCellMode === 'gabarit';
         const combinedOn = !!activeAcceptCell && acceptCellMode === 'combined';
+        if (titleEl) {
+            titleEl.textContent = activeAcceptCell
+                ? ((gabaritOn || combinedOn) ? '📌 Ячейка: ' : '📍 Ячейка: ') + activeAcceptCell
+                : '📍 Ячейка в работе';
+        }
+        if (placementRow) placementRow.classList.toggle('mp-hidden', acceptMode === 'storage');
         if (gabaritBtn) {
             gabaritBtn.classList.toggle('active', gabaritOn);
             gabaritBtn.setAttribute('aria-pressed', gabaritOn ? 'true' : 'false');
+            gabaritBtn.title = gabaritOn ? 'Снять фиксацию габаритной ячейки' : 'Выбрать минимальную свободную габаритную ячейку и зафиксировать';
         }
         if (combinedBtn) {
             combinedBtn.classList.toggle('active', combinedOn);
             combinedBtn.setAttribute('aria-pressed', combinedOn ? 'true' : 'false');
+            combinedBtn.title = combinedOn ? 'Снять фиксацию «Габарит+обычная»' : 'Занять обычную ячейку и её габаритную пару (зафиксировать)';
         }
 
         if (activeAcceptCell) {
@@ -5191,9 +5239,11 @@
             doBtn.disabled = false;
             doBtn.textContent = activeAcceptCell ? '⬇️ Скачать АПП и принять' : '🗂 Выбрать ячейку и принять';
             if (combinedActive) {
-                hintEl.innerHTML = `Габарит+обычная: после принятия займутся <b>${escHtml(combinedActive.base)}</b> и <b>${escHtml(combinedActive.cell)}</b>.`;
+                hintEl.innerHTML = combinedOn
+                    ? `Габарит+обычная <b>${escHtml(combinedActive.cell)}</b> зафиксирована: сканируйте заказы подряд. Повторное нажатие «Габарит+обычная» снимет фиксацию; займутся <b>${escHtml(combinedActive.base)}</b> и <b>${escHtml(combinedActive.cell)}</b>.`
+                    : `Габарит+обычная: после принятия займутся <b>${escHtml(combinedActive.base)}</b> и <b>${escHtml(combinedActive.cell)}</b>.`;
             } else if (gabaritOn) {
-                hintEl.innerHTML = `Габарит: обычная ячейка не занимается. После принятия займётся только <b>${escHtml(activeAcceptCell)}</b>.`;
+                hintEl.innerHTML = `Габарит <b>${escHtml(activeAcceptCell)}</b> зафиксирован: сканируйте заказы подряд. Повторное нажатие «Габарит» снимет фиксацию. Обычная ячейка не занимается.`;
             } else if (activeAcceptCell) {
                 hintEl.innerHTML = 'Отметьте места и нажмите «Принять». Ячейка подставится в родную форму.';
             } else {
@@ -5273,15 +5323,29 @@
 
     function setActiveAcceptCell(cell, opts) {
         const options = opts || {};
-        if (options.manual) manualAcceptCell = true;
-        if (options.auto) manualAcceptCell = false;
-        if (!cell) manualAcceptCell = false;
-        if (!cell) acceptCellMode = 'auto';
-        else if (options.mode) acceptCellMode = options.mode;
-        else if (options.manual) acceptCellMode = 'manual';
-        else if (options.auto) acceptCellMode = 'auto';
-        activeAcceptCell = normalizeCellName(cell) || null;
+        const previousCell = activeAcceptCell;
+        const previousMode = acceptCellMode;
+        const nextCell = normalizeCellName(cell) || null;
+        let nextMode = 'auto';
+
+        if (nextCell) {
+            if (options.mode) nextMode = options.mode;
+            else if (options.manual) {
+                if (isCombinedCell(nextCell)) nextMode = 'combined';
+                else if (isGabCell(nextCell)) nextMode = 'gabarit';
+                else nextMode = 'manual';
+            } else if (options.auto) nextMode = 'auto';
+            else nextMode = acceptCellMode;
+        }
+
+        activeAcceptCell = nextCell;
+        acceptCellMode = nextMode;
+        manualAcceptCell = acceptCellMode !== 'auto';
+        const pinnedMode = (activeAcceptCell && (acceptCellMode === 'gabarit' || acceptCellMode === 'combined'))
+            ? acceptCellMode
+            : 'auto';
         GM.set('activeCellForNextOrder', activeAcceptCell);
+        GM.set(ACCEPT_CELL_MODE_KEY, pinnedMode);
         updateAcceptPanel();
 
         if (acceptMode === 'shipment' && !options.skipBanner) {
@@ -5290,6 +5354,10 @@
         if (activeAcceptCell && !options.silent) {
             showNotification(`📍 Активная ячейка: ${activeAcceptCell}`, 'ok');
         }
+        const changed = activeAcceptCell !== previousCell || acceptCellMode !== previousMode;
+        if (changed && activeAcceptCell && !options.noSpeech) {
+            speakAcceptCell(activeAcceptCell);
+        }
     }
 
     function hasPinnedAcceptOverride() {
@@ -5297,15 +5365,20 @@
     }
 
     // «Габарит»: минимальная свободная габаритная ячейка (1г, 2г, …),
-    // обычная ячейка при этом остаётся свободной.
+    // обычная ячейка при этом остаётся свободной. Повторное нажатие снимает фиксацию.
     function chooseGabaritAcceptCell() {
+        if (acceptCellMode === 'gabarit' && activeAcceptCell && isGabCell(activeAcceptCell)) {
+            setActiveAcceptCell(null);
+            showNotification('📦 Фиксация габаритной ячейки снята', 'ok');
+            return;
+        }
         const cell = findNearestFreeCell({ gabarit: true });
         if (!cell) {
             showNotification('⚠️ Свободной габаритной ячейки нет', 'warn');
             return;
         }
         setActiveAcceptCell(cell, { manual: true, mode: 'gabarit', silent: true });
-        showNotification(`📦 Габарит → ячейка ${cell}`, 'ok');
+        showNotification(`📦 Габарит → ячейка ${cell} (зафиксирована)`, 'ok');
     }
 
     function getCombinedBaseCell() {
@@ -5322,8 +5395,13 @@
     }
 
     // «Габарит+обычная»: берём обычную ячейку из предложения системы
-    // (например, 5) и занимаем обе — 5 и 5+г.
+    // (например, 5) и занимаем обе — 5 и 5+г. Повторное нажатие снимает фиксацию.
     function chooseCombinedAcceptCell() {
+        if (acceptCellMode === 'combined' && activeAcceptCell && isCombinedCell(activeAcceptCell)) {
+            setActiveAcceptCell(null);
+            showNotification('📦 Фиксация «Габарит+обычная» снята', 'ok');
+            return;
+        }
         const base = getCombinedBaseCell();
         if (!base) {
             showNotification('⚠️ Нет обычной ячейки для «Габарит+обычная»', 'warn');
@@ -5331,7 +5409,7 @@
         }
         const cell = base + '+г';
         setActiveAcceptCell(cell, { manual: true, mode: 'combined', silent: true });
-        showNotification(`📦 Габарит+обычная → ${cell} (займёт ${base} и ${cell})`, 'ok');
+        showNotification(`📦 Габарит+обычная → ${cell} (займёт ${base} и ${cell}, зафиксирована)`, 'ok');
     }
 
     function applyStorageBanner(cell) {
@@ -5437,6 +5515,12 @@
     function speechCellLabel(cell) {
         const s = normalizeCellName(cell);
         if (!s) return '';
+        const combined = parseCombinedCellName(s);
+        if (combined) return `${combined.base} плюс габарит`;
+        if (isGabCell(s)) {
+            const gab = s.match(/^(\d+)г$/i);
+            if (gab) return `${gab[1]} габарит`;
+        }
         return s.replace(/^(\d+)\s*([а-яёa-z]+)$/i, '$1 $2');
     }
 
@@ -5528,6 +5612,7 @@
         updateListCounter();
         updateSelectedItemsList();
         const rowItems = boxes.map(b => buildItemFromBarcode(scannerCheckboxBarcode(b))).filter(Boolean);
+        const previousCell = activeAcceptCell;
         const choice = autoCellForBatch(rowItems, true);
         if (choice && choice.mixed) {
             showNotification('Крупногабаритные и обычные заказы принимаются отдельно', 'warn');
@@ -5535,7 +5620,7 @@
         }
         const cell = activeAcceptCell || '';
         const complete = boxes.length > 0 && boxes.every(b => b.checked);
-        speakAcceptCell(cell);
+        if (cell === previousCell) speakAcceptCell(cell);
         if (!complete || !cell) return;
         autoAcceptInFlight = true;
         showNotification(`✅ Заказ отсканирован полностью — принимаем в ячейку ${cell}`, 'ok');
@@ -6076,14 +6161,23 @@
         setInterval(updateSelectedItemsList, 1000);
 
         if (mode === 'storage' || mode === 'shipment') {
-            const nearest = findNearestFreeCell();
-            if (nearest) {
-                const busy = getCellCount(nearest) > 0;
-                setActiveAcceptCell(nearest, { silent: true, auto: true });
-                showNotification(
-                    busy ? `⚠️ Свободных ячеек нет. Выбрана ${nearest} (меньше всего мест)` : `📍 Ближайшая свободная ячейка: ${nearest}`,
-                    busy ? 'warn' : 'ok'
-                );
+            const keepPinned = mode === 'shipment' && hasPinnedAcceptOverride() && activeAcceptCell;
+            if (keepPinned) {
+                updateAcceptPanel();
+                applyStorageBanner(activeAcceptCell);
+            } else {
+                if (hasPinnedAcceptOverride()) {
+                    setActiveAcceptCell(null, { silent: true, noSpeech: true });
+                }
+                const nearest = findNearestFreeCell();
+                if (nearest) {
+                    const busy = getCellCount(nearest) > 0;
+                    setActiveAcceptCell(nearest, { silent: true, auto: true, noSpeech: true });
+                    showNotification(
+                        busy ? `⚠️ Свободных ячеек нет. Выбрана ${nearest} (меньше всего мест)` : `📍 Ближайшая свободная ячейка: ${nearest}`,
+                        busy ? 'warn' : 'ok'
+                    );
+                }
             }
         }
         if (mode === 'shipment' && activeAcceptCell) {
@@ -6514,8 +6608,53 @@
 
     // ---------- Активная выдача ----------
 
+    function getCurrentOrderCells() {
+        const cells = [];
+        const addCell = raw => {
+            String(raw == null ? '' : raw).split(/\s*,\s*/).forEach(part => {
+                const name = normalizeCellName(part);
+                if (name && !cells.includes(name)) cells.push(name);
+            });
+        };
+        const history = GM.get('mp_item_history', {});
+        document.querySelectorAll('#form input[name^="packages"], #form input[name^="parcels"]').forEach(cb => {
+            const barcode = cb.value || cb.getAttribute('data-barcode') || '';
+            const item = barcode ? history[barcode] : null;
+            if (item && item.cell) addCell(item.cell);
+        });
+        if (!cells.length) {
+            const form = document.querySelector('#form');
+            const text = form ? String(form.innerText || form.textContent || '') : '';
+            const m = text.match(/Ячейка\s*:\s*([^\n\r<]+)/i);
+            if (m) addCell(m[1]);
+        }
+        if (!cells.length) {
+            const cellInput = document.querySelector('#form input[name="cell"], #form input[name="storage"], #form input[name="storage[]"]');
+            if (cellInput && cellInput.value) addCell(cellInput.value);
+        }
+        return cells;
+    }
+
+    function updateOrderCellBanner() {
+        const card = document.getElementById('mp-op-cell-big');
+        const caption = document.getElementById('mp-op-cell-caption');
+        if (!card) return;
+        const valueEl = card.querySelector('b');
+        const cells = getCurrentOrderCells();
+        if (cells.length) {
+            card.classList.remove('none');
+            if (valueEl) valueEl.textContent = cells.join(', ');
+            if (caption) caption.textContent = cells.length > 1 ? 'Заказ находится в нескольких ячейках' : 'Заказ находится в этой ячейке';
+        } else {
+            card.classList.add('none');
+            if (valueEl) valueEl.textContent = '—';
+            if (caption) caption.textContent = 'Данных о ячейке нет';
+        }
+    }
+
     function populateIssuanceSection() {
         const contentEl = document.getElementById('mp-op-issuance-content');
+        updateOrderCellBanner();
         if (!contentEl) return;
 
         const history = GM.get('mp_item_history', {});
@@ -7865,6 +8004,13 @@
                 </span>
             </div>
             <div id="mp-op-body">
+                <div id="mp-op-cell-banner" class="mp-op-cell-banner">
+                    <div id="mp-op-cell-big" class="mp-cell-big-card none"><b>—</b><span>ячейка</span></div>
+                    <div class="mp-op-cell-banner-text">
+                        <b>Ячейка заказа</b>
+                        <span id="mp-op-cell-caption">Данных о ячейке нет</span>
+                    </div>
+                </div>
                 <div id="mp-op-status">Загрузка…</div>
                 <div id="mp-op-success" class="mp-op-success mp-hidden">✅ Заказ успешно выдан</div>
                 ${bodyHtml}
@@ -7902,6 +8048,7 @@
 
         orderPanel.querySelector('#mp-op-refresh').onclick = () => {
             populateIssuanceSection();
+            updateOrderCellBanner();
             updateOrderStatus();
             refreshPackagesSection();
             updateCashButtons();
@@ -7929,6 +8076,7 @@
         }
 
         // Начальная отрисовка
+        updateOrderCellBanner();
         if (showIssuance) populateIssuanceSection();
         if (showTemplates) wireTemplateButtons();
         if (showTemplates) wireRefusalPanel();
@@ -8401,7 +8549,7 @@
             </div>
             <h2>Обновления</h2>
             <p class="mp-muted" style="margin-top:0;">Проверка идёт по файлу в GitHub. Обновление устанавливается через Tampermonkey: откроется его страница установки, где нужно подтвердить замену версии. Данные и настройки сохраняются.</p>
-            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.2. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
+            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.3. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
             <div class="mp-upd-status-card" id="mp-upd-card">
                 <div class="mp-upd-status-top">
                     <div>
@@ -12073,10 +12221,30 @@
 
     function buildCartCard(key, item, nativeCard) {
         const parcelId = String(item.parcel_id || '');
-        const storages = (item.storages || []).map(s => s && s.name).filter(Boolean);
+        const storageItems = Array.isArray(item.storages)
+            ? item.storages
+            : (item.storages && typeof item.storages === 'object' ? Object.values(item.storages) : []);
+        const cells = [];
+        const addCell = raw => {
+            String(raw == null ? '' : raw).split(/\s*,\s*/).forEach(part => {
+                const name = normalizeCellName(part);
+                if (name && !cells.includes(name)) cells.push(name);
+            });
+        };
+        storageItems.forEach(s => addCell(s && (s.name || s.cell || s)));
+        addCell(item.cell);
+        addCell(item.storage);
+        addCell(item.cell_name);
         const methods = (item.payment_methods || []).filter(m => m === 'cash' || m === 'card');
         const sum = Number(item.total || (Number(item.price || 0) + Number(item.storage_price || 0)) || 0);
         const ctx = getCartContext(item, nativeCard);
+        if (!cells.length && ctx.cell) addCell(ctx.cell);
+        if (!cells.length && nativeCard) {
+            const nativeText = String(nativeCard.innerText || nativeCard.textContent || '');
+            const cellMatch = nativeText.match(/Ячейка\s*:\s*([^\n\r]+)/i);
+            if (cellMatch) addCell(cellMatch[1].split(/[;]/)[0]);
+        }
+        const cellText = cells.length ? cells.join(', ') : '—';
         const mpMeta = MP_ROW_BADGES[ctx.mp] || MP_ROW_BADGES['Другое'];
         const mpTitle = ctx.sender && ctx.sender !== mpMeta.title
             ? `${mpMeta.title}: ${ctx.sender}`
@@ -12093,12 +12261,13 @@
             <div class="mp-cart-main">
             <div class="mp-cart-top">
                 <div class="mp-cart-head">Выдача заказа ${escHtml(item.supplier || '')} № ${escHtml(item.parcel_number || '')}</div>
+                <div class="mp-cell-big-card mp-cart-cell-big${cells.length ? '' : ' none'}" title="Ячейка заказа"><b>${escHtml(cellText)}</b><span>ячейка</span></div>
                 <div class="mp-cart-mp mp-mp-badge mp-mp-badge-${mpMeta.key}" data-mp="${mpMeta.key}"
                      data-label="${escHtml(mpMeta.label)}" title="${escHtml(mpTitle)}"
                      role="img" aria-label="${escHtml(mpMeta.title)}"></div>
             </div>
             <div class="mp-cart-meta">
-                Ячейка: <span class="mp-cart-cell">${storages.length ? escHtml(storages.join(', ')) : '—'}</span><br>
+                Ячейка: <span class="mp-cart-cell">${escHtml(cellText)}</span><br>
                 ${item.recipient ? 'Получатель: ' + escHtml(item.recipient) + '<br>' : ''}
                 ${item.telephone ? 'Телефон: ' + escHtml(item.telephone) + '<br>' : ''}
                 ${item.quantity ? 'Мест: ' + escHtml(item.quantity) + '<br>' : ''}
@@ -13671,6 +13840,15 @@
             html[data-mp-ui-theme="dark"] .mp-upd-badge,
             html[data-mp-ui-theme="dark"] .mp-upd-release-ver,
             html[data-mp-ui-theme="dark"] .mp-upd-tag-current { background: var(--mpc-surface-3) !important; color: var(--mpc-ink-2) !important; border-color: var(--mpc-line) !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-status-card { background: var(--mpc-surface-2) !important; border-color: var(--mpc-line) !important; box-shadow: none !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-status-card.available { background: var(--mpc-warning-soft) !important; border-color: var(--mpc-warning-line) !important; border-left-color: var(--mpc-warning) !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-status-card.current { background: var(--mpc-success-soft) !important; border-color: var(--mpc-success-line) !important; border-left-color: var(--mpc-success) !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-status-card.error { background: var(--mpc-danger-soft) !important; border-color: var(--mpc-danger-line) !important; border-left-color: var(--mpc-danger) !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-badge.available { background: rgba(230, 173, 39, .16) !important; border-color: var(--mpc-warning-line) !important; color: #f1c86b !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-badge.current { background: rgba(46, 196, 143, .12) !important; border-color: var(--mpc-success-line) !important; color: var(--mpc-success) !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-badge.error { background: var(--mpc-danger-soft) !important; border-color: var(--mpc-danger-line) !important; color: var(--mpc-danger) !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-test-note { background: var(--mpc-surface-3) !important; border-color: var(--mpc-line) !important; color: var(--mpc-ink-2) !important; }
+            html[data-mp-ui-theme="dark"] .mp-upd-test-note b { color: var(--mpc-ink) !important; }
 
             /* ---------- Скругления из настроек ---------- */
             html[data-mp-ui-radius] #mp-order-panel,
