@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MultipointColor v.1 BETA
 // @namespace    http://tampermonkey.net/
-// @version      2.5
-// @description  MultipointColor 2.5 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), ручное присвоение крупногабаритных и составных ячеек, кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс с переходом к следующей свободной ячейке после приёма, переключение на тестовую ветку в разделе обновлений, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
+// @version      2.6
+// @description  MultipointColor 2.6 — стабильная версия: ускоренная загрузка и оптимизированные пересчёты, автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), ручное присвоение крупногабаритных и составных ячеек, кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс с переходом к следующей свободной ячейке после приёма, переключение на тестовую ветку в разделе обновлений, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
 // @downloadURL  https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @updateURL    https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @match        https://operator.multi-point.org/*
@@ -200,7 +200,7 @@
         if (!document.body || !document.body.classList.contains('mp-custom-chrome')) return false;
         if (document.readyState !== 'complete') return false;
         if (!document.getElementById('mp-theme-controls')) return false;
-        if (!appStartFinishedAt || Date.now() - appStartFinishedAt < 520) return false;
+        if (!appStartFinishedAt) return false;
         return true;
     }
 
@@ -240,7 +240,7 @@
                 return String(GM_info.script.version);
             }
         } catch (e) { /* вне Tampermonkey используем значение ниже */ }
-        return '2.5';
+        return '2.6';
     })();
     const IS_TEST_BUILD = /t\d+(?:[-.]|$)/i.test(SCRIPT_VERSION) || /-testing$/i.test(SCRIPT_VERSION);
     const UPDATE_FILE_NAME = IS_TEST_BUILD ? 'MultipointColor-testing.user.js' : 'MultipointColor.user.js';
@@ -251,6 +251,18 @@
     const UPDATE_FALLBACK_URL = UPDATE_CHANNEL_URL;
     const UPDATE_SCRIPT_URL = UPDATE_CHANNEL_URL;
     const SCRIPT_CHANGELOG = [
+        {
+            version: '2.6',
+            date: '22.12.2026',
+            title: 'Ускорение загрузки и оптимизация работы',
+            items: [
+                'Загрузочный экран скрывается сразу после готовности интерфейса — убрана искусственная задержка перед показом рабочего экрана.',
+                'Занятость ячеек, история получателей и данные маркетплейсов кешируются до изменения данных — меньше повторных пересчётов при приёмке, выдаче и работе со списками.',
+                'Оптимизированы список выдачи, строки маркетплейсов, окно выбора ячеек и фоновые проверки списков.',
+                'Новогодний режим больше не перерисовывается каждую секунду: проверка сезона стала реже, а уже созданные элементы не пересоздаются.',
+                'Версия 2.6 — функции 2.5 сохранены.'
+            ]
+        },
         {
             version: '2.5',
             date: '22.12.2026',
@@ -597,6 +609,11 @@
     let syncReady = false;
 
     const GM_FALLBACK_PREFIX = 'mp_gm_fallback:';
+    const GM_DATA_REV = { history: 0, occupied: 0 };
+    function bumpGmDataRev(key) {
+        if (key === 'mp_item_history') GM_DATA_REV.history++;
+        else if (key === 'mp_occupied_cells') GM_DATA_REV.occupied++;
+    }
     const GM = {
         get(key, def) {
             try {
@@ -618,6 +635,7 @@
             } catch (e) {
                 console.error('[MP] GM_setValue', key, e);
             }
+            bumpGmDataRev(key);
             try {
                 if (typeof onLocalSyncDataChanged === 'function') onLocalSyncDataChanged(key);
             } catch (e) { /* не ломаем сохранение данных */ }
@@ -629,6 +647,7 @@
             } catch (e) {
                 console.error('[MP] GM_deleteValue', key, e);
             }
+            bumpGmDataRev(key);
         },
         list() {
             try {
@@ -3345,25 +3364,31 @@
         GM.set('mp_grid_state', gridState);
     }
 
+    let occupiedCellsCache = { rev: -1, value: {} };
     function getOccupiedCells() {
+        if (occupiedCellsCache.rev === GM_DATA_REV.occupied) return occupiedCellsCache.value;
         const v = GM.get('mp_occupied_cells', {});
-        if (!v || typeof v !== 'object') return {};
         const out = {};
-        Object.keys(v).forEach(key => {
-            const name = normalizeCellName(key);
-            if (!name) return;
-            const src = v[key] || {};
-            if (!out[name]) out[name] = { count: 0, items: [] };
-            // «5» и «5+г» когда-то были зеркалами — берём максимум, не сумму
-            out[name].count = Math.max(out[name].count, Number(src.count) || 0);
-            if (Array.isArray(src.items)) {
-                src.items.forEach(it => {
-                    if (it && !out[name].items.some(x => x && x.barcode === it.barcode)) {
-                        out[name].items.push(it);
-                    }
-                });
-            }
-        });
+        if (v && typeof v === 'object') {
+            Object.keys(v).forEach(key => {
+                const name = normalizeCellName(key);
+                if (!name) return;
+                const src = v[key] || {};
+                if (!out[name]) out[name] = { count: 0, items: [] };
+                // «5» и «5+г» когда-то были зеркалами — берём максимум, не сумму
+                out[name].count = Math.max(out[name].count, Number(src.count) || 0);
+                if (Array.isArray(src.items)) {
+                    const seen = new Set(out[name].items.map(x => x && x.barcode));
+                    src.items.forEach(it => {
+                        if (it && !seen.has(it.barcode)) {
+                            seen.add(it.barcode);
+                            out[name].items.push(it);
+                        }
+                    });
+                }
+            });
+        }
+        occupiedCellsCache = { rev: GM_DATA_REV.occupied, value: out };
         return out;
     }
 
@@ -3396,7 +3421,9 @@
     }
 
     // Реальная занятость по истории: счётчик mp_occupied_cells мог устареть
+    let historyCellCountsCache = { rev: -1, value: {} };
     function getHistoryCellCounts() {
+        if (historyCellCountsCache.rev === GM_DATA_REV.history) return historyCellCountsCache.value;
         const history = GM.get('mp_item_history', {});
         const counts = {};
         Object.keys(history).forEach(k => {
@@ -3406,6 +3433,7 @@
                 counts[name] = (counts[name] || 0) + 1;
             });
         });
+        historyCellCountsCache = { rev: GM_DATA_REV.history, value: counts };
         return counts;
     }
 
@@ -3539,13 +3567,19 @@
         let html = `<button type="button" class="mp-modal-close" id="mp-cells-close">✖ Закрыть</button>
             <h2>🗂 Выбор ячейки</h2>
             <p style="color:var(--mpc-ink-2);margin:0 0 12px 0;">Нажмите на нужную ячейку — она станет активной. Занятые подсвечены красным, число внутри — сколько мест сейчас хранится. Доступны обычные, габаритные, составные «обычная + габарит» и крупногабаритные ячейки.</p>`;
+        const occupiedSnapshot = getOccupiedCells();
+        const historySnapshot = getHistoryCellCounts();
+        const combinedCount = getCombinedCellModalCount();
 
         CELL_GROUPS.forEach(grid => {
-            const count = grid.id === 'combined' ? getCombinedCellModalCount() : gridState[grid.id];
+            const count = grid.id === 'combined' ? combinedCount : gridState[grid.id];
             let cellsHtml = '';
             for (let i = 1; i <= count; i++) {
                 const value = `${i}${grid.suffix}`;
-                const occ = getCellCount(value);
+                const occ = Math.max(
+                    (occupiedSnapshot[value] && occupiedSnapshot[value].count) || 0,
+                    historySnapshot[value] || 0
+                );
                 const cls = ['mp-cell'];
                 if (occ) cls.push('occupied');
                 if (!grid.manual) cls.push('mp-cell-locked');
@@ -5984,12 +6018,17 @@
 
     function enhanceMarketplaceRows() {
         getMarketplaceRows().forEach(li => {
+            const existingBadge = li.querySelector('.mp-mp-badge');
+            const prevKey = li.dataset.mpMarketplace;
+            if (prevKey && li.dataset.mpEnhanced === '1' && existingBadge && existingBadge.dataset.mp === prevKey) {
+                return;
+            }
             const parsed = parseItemLines(li);
             const meta = MP_ROW_BADGES[parsed.marketplace] || MP_ROW_BADGES['Другое'];
-            const existingBadge = li.querySelector('.mp-mp-badge');
             boldRowValues(li);
 
             if (li.dataset.mpMarketplace === meta.key && existingBadge && existingBadge.dataset.mp === meta.key) {
+                li.dataset.mpEnhanced = '1';
                 return;
             }
 
@@ -5998,6 +6037,7 @@
             });
             li.classList.add('mp-mp-row', 'mp-mp-' + meta.key);
             li.dataset.mpMarketplace = meta.key;
+            li.dataset.mpEnhanced = '1';
 
             let host = li.querySelector(':scope > .image') || li.querySelector('.image');
             if (!host) {
@@ -6399,12 +6439,12 @@
             return ok;
         };
 
-        tryInit();
-        let tries = 0;
-        const timer = setInterval(() => {
-            tryInit();
-            if (++tries > 60) clearInterval(timer);
-        }, 500);
+        if (!tryInit()) {
+            let tries = 0;
+            const timer = setInterval(() => {
+                if (tryInit() || ++tries > 60) clearInterval(timer);
+            }, 500);
+        }
 
         const content = document.getElementById('content');
         if (content && !content.__mpObserver) {
@@ -10475,25 +10515,52 @@
         return d.length >= 10 ? d.slice(-10) : '';
     }
 
+    let recipientOrderIndexCache = { rev: -1, byPhone: new Map(), byName: new Map() };
+    function getRecipientOrderIndex() {
+        if (recipientOrderIndexCache.rev === GM_DATA_REV.history) return recipientOrderIndexCache;
+        const history = GM.get('mp_item_history', {});
+        const byPhone = new Map();
+        const byName = new Map();
+        Object.keys(history).forEach(key => {
+            const it = history[key];
+            if (!it || !it.barcode || isItemIssued(it) || !it.cell) return;
+            const p = parseItemInfo(it);
+            const phone = normPersonPhone(p.phone);
+            const name = normPersonName(p.name);
+            if (phone) {
+                if (!byPhone.has(phone)) byPhone.set(phone, []);
+                byPhone.get(phone).push(it);
+            }
+            if (name) {
+                if (!byName.has(name)) byName.set(name, []);
+                byName.get(name).push(it);
+            }
+        });
+        recipientOrderIndexCache = { rev: GM_DATA_REV.history, byPhone, byName };
+        return recipientOrderIndexCache;
+    }
+
     // Другие активные заказы того же получателя (по телефону, затем по ФИО)
     function findOtherItemsForRecipient(item, excludeBarcode) {
         if (!item) return [];
-        const history = GM.get('mp_item_history', {});
         const target = parseItemInfo(item);
         const tName = normPersonName(target.name);
         const tPhone = normPersonPhone(target.phone);
         if (!tName && !tPhone) return [];
-
-        return Object.keys(history)
-            .map(k => history[k])
-            .filter(it => it && it.barcode && it.barcode !== excludeBarcode && !isItemIssued(it) && it.cell)
-            .filter(it => {
-                const p = parseItemInfo(it);
-                if (tPhone && normPersonPhone(p.phone) === tPhone) return true;
-                if (tName.length >= 5 && normPersonName(p.name) === tName) return true;
-                return false;
-            })
-            .sort((a, b) => (getAcceptedTs(b) || 0) - (getAcceptedTs(a) || 0));
+        const index = getRecipientOrderIndex();
+        const out = [];
+        const seen = new Set();
+        const addList = (list) => {
+            (list || []).forEach(it => {
+                if (!it || !it.barcode || it.barcode === excludeBarcode || seen.has(it.barcode)) return;
+                seen.add(it.barcode);
+                out.push(it);
+            });
+        };
+        if (tPhone) addList(index.byPhone.get(tPhone));
+        if (tName.length >= 5) addList(index.byName.get(tName));
+        out.sort((a, b) => (getAcceptedTs(b) || 0) - (getAcceptedTs(a) || 0));
+        return out;
     }
 
     // Подставляет ячейку, где уже лежит заказ этого же человека
@@ -11815,15 +11882,25 @@
     }
 
     function layoutIssuanceGroups(list, rows, groupOn) {
-        list.querySelectorAll(':scope > li.mp-issue-group').forEach(el => el.remove());
+        const groupEls = list.querySelectorAll(':scope > li.mp-issue-group');
 
         if (!groupOn) {
-            rows.slice()
-                .sort((a, b) => Number(a.dataset.mpOrder) - Number(b.dataset.mpOrder))
-                .forEach(li => list.appendChild(li));
+            const ordered = rows.slice().sort((a, b) => Number(a.dataset.mpOrder) - Number(b.dataset.mpOrder));
+            let same = groupEls.length === 0 && list.children.length === ordered.length;
+            if (same) {
+                for (let i = 0; i < ordered.length; i++) {
+                    if (list.children[i] !== ordered[i]) { same = false; break; }
+                }
+            }
+            if (same) return;
+            groupEls.forEach(el => el.remove());
+            const frag = document.createDocumentFragment();
+            ordered.forEach(li => frag.appendChild(li));
+            list.appendChild(frag);
             return;
         }
 
+        groupEls.forEach(el => el.remove());
         const groups = new Map();
         rows.forEach(li => {
             const key = li.dataset.mpCell || '';
@@ -11834,15 +11911,17 @@
         const keys = Array.from(groups.keys()).filter(Boolean).sort(naturalCellSort);
         if (groups.has('')) keys.push('');
 
+        const frag = document.createDocumentFragment();
         keys.forEach(key => {
             const items = groups.get(key);
             const shown = items.filter(li => !li.classList.contains('mp-row-filtered')).length;
             const head = document.createElement('li');
             head.className = 'mp-issue-group' + (shown ? '' : ' mp-row-filtered');
             head.textContent = `${key ? 'Ячейка ' + key : 'Без ячейки'} · ${shown} ${ordersWord(shown)}`;
-            list.appendChild(head);
-            items.forEach(li => list.appendChild(li));
+            frag.appendChild(head);
+            items.forEach(li => frag.appendChild(li));
         });
+        list.appendChild(frag);
     }
 
     // ---------- «Инвентаризация»: чек-лист по заказам ----------
@@ -12136,20 +12215,16 @@
         return small.every(token => large.includes(token));
     }
 
-    function getHistoryMarketplace(orderNum, recipient) {
-        const targetNum = normOrderNumber(orderNum);
-        const targetName = normPersonName(recipient);
-        if (!targetNum && !targetName) return null;
-
+    let historyMarketplaceIndexCache = { rev: -1, byNumber: new Map(), byExact: new Map(), entries: [] };
+    function getHistoryMarketplaceIndex() {
+        if (historyMarketplaceIndexCache.rev === GM_DATA_REV.history) return historyMarketplaceIndexCache;
         const history = GM.get('mp_item_history', {});
-        const byNumber = [];
-        const byExactName = [];
-        const byPartialName = [];
-
+        const byNumber = new Map();
+        const byExact = new Map();
+        const entries = [];
         Object.keys(history).forEach(key => {
             const entry = history[key];
             if (!entry) return;
-
             const parsed = parseItemInfo(entry);
             let mp = entry.marketplace && entry.marketplace !== 'Другое'
                 ? entry.marketplace
@@ -12157,40 +12232,64 @@
             if (mp && mp !== 'Другое' && !MP_ROW_BADGES[mp]) {
                 mp = detectMarketplace([mp, parsed.sender].filter(Boolean).join(' '));
             }
-
             const info = {
                 marketplace: mp || 'Другое',
                 sender: parsed.sender || entry.sender || '',
                 name: normPersonName(parsed.name || entry.recipient || ''),
                 acceptedTs: Number(entry.acceptedTs) || 0
             };
-
+            entries.push(info);
             const num = normOrderNumber(entry.parcelNumber || entry.supplierNum || '');
-            if (targetNum && num === targetNum) byNumber.push(info);
-
-            if (targetName && info.name) {
-                if (info.name === targetName) byExactName.push(info);
-                else if (personNameMatches(targetName, info.name)) byPartialName.push(info);
+            if (num) {
+                if (!byNumber.has(num)) byNumber.set(num, []);
+                byNumber.get(num).push(info);
+            }
+            if (info.name) {
+                if (!byExact.has(info.name)) byExact.set(info.name, []);
+                byExact.get(info.name).push(info);
             }
         });
+        historyMarketplaceIndexCache = { rev: GM_DATA_REV.history, byNumber, byExact, entries };
+        return historyMarketplaceIndexCache;
+    }
 
+    function getHistoryMarketplace(orderNum, recipient) {
+        const targetNum = normOrderNumber(orderNum);
+        const targetName = normPersonName(recipient);
+        if (!targetNum && !targetName) return null;
+        const index = getHistoryMarketplaceIndex();
         const pick = list => {
             if (!list.length) return null;
-            const actual = list.filter(item => item.marketplace && item.marketplace !== 'Другое');
-            const pool = actual.length ? actual : list;
-            return pool.slice().sort((a, b) => b.acceptedTs - a.acceptedTs)[0];
+            let actualBest = null;
+            let anyBest = null;
+            for (const item of list) {
+                if (!anyBest || item.acceptedTs > anyBest.acceptedTs) anyBest = item;
+                if (item.marketplace && item.marketplace !== 'Другое' &&
+                    (!actualBest || item.acceptedTs > actualBest.acceptedTs)) {
+                    actualBest = item;
+                }
+            }
+            return actualBest || anyBest;
         };
         const toResult = item => item ? { marketplace: item.marketplace, sender: item.sender } : null;
 
-        const numberPick = pick(byNumber);
+        const numberPick = pick(targetNum ? (index.byNumber.get(targetNum) || []) : []);
         if (numberPick && numberPick.marketplace !== 'Другое') return toResult(numberPick);
 
-        const exactNamePick = pick(byExactName);
+        const exactNamePick = pick(targetName ? (index.byExact.get(targetName) || []) : []);
         if (exactNamePick && exactNamePick.marketplace !== 'Другое') return toResult(exactNamePick);
 
-        const partialNamePick = pick(byPartialName);
+        let partialNamePick = null;
+        if (targetName) {
+            const partial = [];
+            for (const item of index.entries) {
+                if (item.name && item.name !== targetName && personNameMatches(targetName, item.name)) {
+                    partial.push(item);
+                }
+            }
+            partialNamePick = pick(partial);
+        }
         if (partialNamePick && partialNamePick.marketplace !== 'Другое') return toResult(partialNamePick);
-
         return toResult(numberPick || exactNamePick || partialNamePick);
     }
 
@@ -13720,12 +13819,20 @@
             nySnowFlakes = [];
             return;
         }
-        applyNewYearBackdrop();
-        if (!root.classList.contains('mp-newyear')) root.classList.add('mp-newyear');
-        ensureNewYearScene();
-        ensureNewYearSnow();
-        startNewYearSnow();
-        ensureNewYearBanner();
+        const ready = root.classList.contains('mp-newyear') &&
+            document.getElementById('mp-ny-banner') &&
+            document.getElementById('mp-ny-scene') &&
+            document.getElementById('mp-ny-snow');
+        if (!ready) {
+            applyNewYearBackdrop();
+            if (!root.classList.contains('mp-newyear')) root.classList.add('mp-newyear');
+            ensureNewYearScene();
+            ensureNewYearSnow();
+            startNewYearSnow();
+            ensureNewYearBanner();
+        } else if (!nySnowRunning) {
+            startNewYearSnow();
+        }
         if (!nyJokeTimer) {
             nyJokeTimer = setInterval(() => {
                 if (!isNewYearSeason()) return;
@@ -13746,7 +13853,7 @@
 
     function initNewYearMode() {
         syncNewYearUi();
-        if (!nyModeTimer) nyModeTimer = setInterval(syncNewYearUi, 1000);
+        if (!nyModeTimer) nyModeTimer = setInterval(syncNewYearUi, 30000);
     }
 
     // ============================================================
@@ -14960,7 +15067,7 @@
         appStartFinishedAt = Date.now();
         // В фоновой вкладке requestAnimationFrame может не сработать — таймер
         // гарантированно снимает загрузочный экран после построения темы.
-        setTimeout(() => hideBootScreen(), 60);
+        setTimeout(() => hideBootScreen(), 0);
         requestAnimationFrame(() => requestAnimationFrame(() => hideBootScreen()));
         setTimeout(() => {
             try { initScriptNotices(); } catch (e) { console.error('[MP] Соглашение/уведомление', e); }
