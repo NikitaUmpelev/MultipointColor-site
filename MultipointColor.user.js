@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MultipointColor v.1 BETA
 // @namespace    http://tampermonkey.net/
-// @version      2.3
-// @description  MultipointColor 2.3 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
+// @version      2.4
+// @description  MultipointColor 2.4 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), ручное присвоение крупногабаритных и составных ячеек, кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс с переходом к следующей свободной ячейке после приёма, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
 // @downloadURL  https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @updateURL    https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @match        https://operator.multi-point.org/*
@@ -240,7 +240,7 @@
                 return String(GM_info.script.version);
             }
         } catch (e) { /* вне Tampermonkey используем значение ниже */ }
-        return '2.3';
+        return '2.4';
     })();
     const IS_TEST_BUILD = /-testing$/i.test(SCRIPT_VERSION);
     const UPDATE_FILE_NAME = IS_TEST_BUILD ? 'MultipointColor-testing.user.js' : 'MultipointColor.user.js';
@@ -257,6 +257,18 @@
         return UPDATE_FALLBACK_URL;
     })();
     const SCRIPT_CHANGELOG = [
+        {
+            version: '2.4',
+            date: '22.12.2026',
+            title: 'Присвоение крупногабаритных и составных ячеек, переход «Габарита» после приёма',
+            items: [
+                'В окне выбора ячейки теперь можно вручную выбирать крупногабаритные ячейки (1кг, 2кг, …) и составные ячейки «Обычные + габарит» (1+г, 2+г, …) — они доступны при присвоении ячейки заказу в списке выдачи и в приёмке.',
+                'Режим «Габарит» остаётся зафиксированным, но после успешного приёма автоматически переключается на следующую свободную габаритную ячейку по кругу.',
+                'Если у получателя уже есть активный заказ в габаритной или составной ячейке, следующий заказ этого же получателя принимается в ту же ячейку.',
+                'Режим «Габарит+обычная» также после приёма переходит к следующей свободной паре «обычная + габарит».',
+                'Версия 2.4 — функции 2.3 сохранены.'
+            ]
+        },
         {
             version: '2.3',
             date: '20.12.2026',
@@ -1709,6 +1721,7 @@
             }
             .mp-section-normal { border-left: 4px solid var(--mpc-ink-3); }
             .mp-section-g { border-left: 4px solid var(--mpc-warning); }
+            .mp-section-combined { border-left: 4px solid var(--mpc-primary); }
             .mp-section-plusG { border-left: 4px solid var(--mpc-success); }
             .mp-section-kg { border-left: 4px solid var(--mpc-danger); }
             .mp-grid-header {
@@ -3226,7 +3239,8 @@
     const CELL_GROUPS = [
         { id: 'normal', title: 'Обычные ячейки', suffix: '', cls: 'mp-section-normal', manual: true },
         { id: 'g', title: 'Габаритные ячейки', suffix: GABARIT_SUFFIX, cls: 'mp-section-g', manual: true },
-        { id: 'kg', title: 'Крупногабаритные (выбираются автоматически)', suffix: BULKY_SUFFIX, cls: 'mp-section-kg', manual: false }
+        { id: 'combined', title: 'Обычные + габарит', suffix: '+г', cls: 'mp-section-combined', manual: true, derived: true },
+        { id: 'kg', title: 'Крупногабаритные ячейки', suffix: BULKY_SUFFIX, cls: 'mp-section-kg', manual: true }
     ];
 
     function getGridState() {
@@ -3481,6 +3495,19 @@
         }
     }
 
+    function getCombinedCellModalCount() {
+        let max = gridState.normal || 0;
+        const consider = raw => {
+            const parsed = parseCombinedCellName(raw);
+            if (!parsed) return;
+            const idx = parseInt(parsed.base, 10) || 0;
+            if (idx > max) max = idx;
+        };
+        Object.keys(getOccupiedCells()).forEach(consider);
+        Object.keys(getHistoryCellCounts()).forEach(consider);
+        return max;
+    }
+
     function openCellsModal(onPick, activeCell) {
         ensureCellsModal();
         cellsPickHandler = typeof onPick === 'function' ? onPick : null;
@@ -3504,10 +3531,10 @@
 
         let html = `<button type="button" class="mp-modal-close" id="mp-cells-close">✖ Закрыть</button>
             <h2>🗂 Выбор ячейки</h2>
-            <p style="color:var(--mpc-ink-2);margin:0 0 12px 0;">Нажмите на обычную или габаритную ячейку — она станет активной. Занятые подсвечены красным, число внутри — сколько мест сейчас хранится. Крупногабаритные ячейки назначаются автоматически.</p>`;
+            <p style="color:var(--mpc-ink-2);margin:0 0 12px 0;">Нажмите на нужную ячейку — она станет активной. Занятые подсвечены красным, число внутри — сколько мест сейчас хранится. Доступны обычные, габаритные, составные «обычная + габарит» и крупногабаритные ячейки.</p>`;
 
         CELL_GROUPS.forEach(grid => {
-            const count = gridState[grid.id];
+            const count = grid.id === 'combined' ? getCombinedCellModalCount() : gridState[grid.id];
             let cellsHtml = '';
             for (let i = 1; i <= count; i++) {
                 const value = `${i}${grid.suffix}`;
@@ -3522,8 +3549,8 @@
                 <div class="mp-grid-header">
                     <div>${escHtml(grid.title)}</div>
                     <div class="mp-controls">
-                        <button type="button" data-grid-minus="${grid.id}">−</button>
-                        <button type="button" data-grid-plus="${grid.id}">+</button>
+                        ${grid.derived ? '' : `<button type="button" data-grid-minus="${grid.id}">−</button>
+                        <button type="button" data-grid-plus="${grid.id}">+</button>`}
                     </div>
                 </div>
                 <div class="mp-grid-container" data-grid="${grid.id}">${cellsHtml}</div>
@@ -3731,7 +3758,7 @@
             added++;
         });
 
-        if (!added) return;
+        if (!added) return 0;
         GM.set('mp_item_history', history);
         saveOccupiedCells(occupied);
         if (combined) {
@@ -3739,6 +3766,7 @@
         } else {
             showNotification(`✅ Принято в ячейку ${cellName}: ${added} шт.`, 'ok');
         }
+        return added;
     }
 
     function normalizeOrderMatchValue(s) {
@@ -4874,7 +4902,8 @@
             return;
         }
         if (ctx.cell) {
-            recordAccepted(ctx.items, ctx.cell);
+            const added = recordAccepted(ctx.items, ctx.cell);
+            if (added > 0) advancePinnedAcceptCellAfterAccept(ctx.cell);
         } else if (ctx.items.length) {
             showNotification('⚠️ Заказ принят без ячейки: на сайте не было кода хранения', 'warn');
         }
@@ -5240,10 +5269,10 @@
             doBtn.textContent = activeAcceptCell ? '⬇️ Скачать АПП и принять' : '🗂 Выбрать ячейку и принять';
             if (combinedActive) {
                 hintEl.innerHTML = combinedOn
-                    ? `Габарит+обычная <b>${escHtml(combinedActive.cell)}</b> зафиксирована: сканируйте заказы подряд. Повторное нажатие «Габарит+обычная» снимет фиксацию; займутся <b>${escHtml(combinedActive.base)}</b> и <b>${escHtml(combinedActive.cell)}</b>.`
+                    ? `Габарит+обычная <b>${escHtml(combinedActive.cell)}</b> зафиксирована: после приёма автоматически перейдёт к следующей свободной паре. Повторное нажатие «Габарит+обычная» снимет фиксацию; займутся <b>${escHtml(combinedActive.base)}</b> и <b>${escHtml(combinedActive.cell)}</b>.`
                     : `Габарит+обычная: после принятия займутся <b>${escHtml(combinedActive.base)}</b> и <b>${escHtml(combinedActive.cell)}</b>.`;
             } else if (gabaritOn) {
-                hintEl.innerHTML = `Габарит <b>${escHtml(activeAcceptCell)}</b> зафиксирован: сканируйте заказы подряд. Повторное нажатие «Габарит» снимет фиксацию. Обычная ячейка не занимается.`;
+                hintEl.innerHTML = `Габарит <b>${escHtml(activeAcceptCell)}</b> зафиксирован: после приёма автоматически перейдёт к следующей свободной габаритной ячейке. Повторное нажатие «Габарит» снимет фиксацию. Обычная ячейка не занимается.`;
             } else if (activeAcceptCell) {
                 hintEl.innerHTML = 'Отметьте места и нажмите «Принять». Ячейка подставится в родную форму.';
             } else {
@@ -5412,6 +5441,95 @@
         showNotification(`📦 Габарит+обычная → ${cell} (займёт ${base} и ${cell}, зафиксирована)`, 'ok');
     }
 
+    function getNextFreeCellInGroup(kind, currentCell) {
+        const isGabarit = kind === 'gabarit';
+        const current = normalizeCellName(currentCell);
+        const currentIdx = isGabarit
+            ? (parseInt((current.match(/^(\d+)г$/i) || [])[1], 10) || 0)
+            : (parseInt((parseCombinedCellName(current) || {}).base, 10) || 0);
+        let count = isGabarit ? (gridState.g || 0) : (gridState.normal || 0);
+        const occupied = getOccupiedCells();
+        const historyCounts = getHistoryCellCounts();
+        const countFor = cell => {
+            const name = normalizeCellName(cell);
+            return Math.max(occupied[name]?.count || 0, historyCounts[name] || 0);
+        };
+        const extend = raw => {
+            const name = normalizeCellName(raw);
+            if (!name) return;
+            if (isGabarit) {
+                const m = name.match(/^(\d+)г$/i);
+                if (m) count = Math.max(count, parseInt(m[1], 10) || 0);
+            } else {
+                if (/^\d+$/.test(name)) count = Math.max(count, parseInt(name, 10) || 0);
+                const parsed = parseCombinedCellName(name);
+                if (parsed) count = Math.max(count, parseInt(parsed.base, 10) || 0);
+            }
+        };
+        Object.keys(occupied).forEach(extend);
+        Object.keys(historyCounts).forEach(extend);
+
+        const indices = [];
+        for (let i = 1; i <= count; i++) indices.push(i);
+        const ordered = currentIdx
+            ? indices.filter(i => i > currentIdx).concat(indices.filter(i => i < currentIdx))
+            : indices;
+        const isFree = idx => isGabarit
+            ? countFor(`${idx}г`) === 0
+            : (countFor(String(idx)) === 0 && countFor(`${idx}+г`) === 0);
+
+        for (const idx of ordered) {
+            if (isFree(idx)) return isGabarit ? `${idx}г` : `${idx}+г`;
+        }
+
+        let best = '';
+        let bestCount = Infinity;
+        for (const idx of ordered) {
+            const cell = isGabarit ? `${idx}г` : `${idx}+г`;
+            const usage = isGabarit ? countFor(cell) : Math.max(countFor(String(idx)), countFor(cell));
+            if (usage < bestCount) {
+                bestCount = usage;
+                best = cell;
+            }
+        }
+        return best || current;
+    }
+
+    function alignPinnedAcceptCellToRecipient(items) {
+        if (!hasPinnedAcceptOverride()) return false;
+        const list = Array.isArray(items) ? items.filter(Boolean) : [];
+        for (const item of list) {
+            const others = findOtherItemsForRecipient(item, item.barcode);
+            for (const other of others) {
+                const cell = normalizeCellName(other && other.cell);
+                if (!cell) continue;
+                const matchesMode = (acceptCellMode === 'gabarit' && isGabCell(cell)) ||
+                    (acceptCellMode === 'combined' && isCombinedCell(cell));
+                if (!matchesMode) continue;
+                if (cell !== activeAcceptCell) {
+                    const mode = acceptCellMode;
+                    setActiveAcceptCell(cell, { silent: true, manual: true, mode });
+                    showNotification(`⚠️ У получателя уже есть заказ в ячейке ${cell}. Ячейка возвращена: ${cell}`, 'warn');
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function advancePinnedAcceptCellAfterAccept(acceptedCell) {
+        if (!hasPinnedAcceptOverride() || acceptMode !== 'shipment') return;
+        const current = normalizeCellName(acceptedCell) || normalizeCellName(activeAcceptCell);
+        if (!current) return;
+        let next = '';
+        if (acceptCellMode === 'gabarit') next = getNextFreeCellInGroup('gabarit', current);
+        else if (acceptCellMode === 'combined') next = getNextFreeCellInGroup('combined', current);
+        if (!next || next === activeAcceptCell) return;
+        const mode = acceptCellMode;
+        setActiveAcceptCell(next, { silent: true, manual: true, mode });
+        showNotification(`📦 Следующая ячейка: ${next}`, 'ok');
+    }
+
     function applyStorageBanner(cell) {
         const content = document.getElementById('content');
         if (!content) return false;
@@ -5453,6 +5571,9 @@
         if (choice.mixed) {
             alert('Крупногабаритные и обычные заказы нельзя принять в одну ячейку. Примите их отдельно.');
             return;
+        }
+        if (!choice.bulky) {
+            alignPinnedAcceptCellToRecipient(items);
         }
         if (choice.bulky) {
             if (!hasPinnedAcceptOverride() && !isBulkyCell(activeAcceptCell)) {
@@ -8549,7 +8670,7 @@
             </div>
             <h2>Обновления</h2>
             <p class="mp-muted" style="margin-top:0;">Проверка идёт по файлу в GitHub. Обновление устанавливается через Tampermonkey: откроется его страница установки, где нужно подтвердить замену версии. Данные и настройки сохраняются.</p>
-            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.3. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
+            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.4. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
             <div class="mp-upd-status-card" id="mp-upd-card">
                 <div class="mp-upd-status-top">
                     <div>
@@ -10454,6 +10575,9 @@
         if (choice.mixed) {
             if (!silent) showNotification('Крупногабаритные и обычные заказы принимаются отдельно', 'warn');
             return choice;
+        }
+        if (!choice.bulky) {
+            alignPinnedAcceptCellToRecipient(items);
         }
         if (choice.bulky) {
             if (!hasPinnedAcceptOverride() && !isBulkyCell(activeAcceptCell)) {
