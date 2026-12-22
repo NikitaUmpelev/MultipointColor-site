@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MultipointColor 2.4 — установка и все возможности скрипта для ПВЗ</title>
-  <meta name="description" content="Полная инструкция по установке MultipointColor 2.4: приёмка со сканером, выдача и корзина, ручное присвоение крупногабаритных и составных ячеек, касса, история ячеек, дизайн, синхронизация с Яндекс Диском, резервные копии и контакты автора.">
+  <title>MultipointColor 2.5 — установка и все возможности скрипта для ПВЗ</title>
+  <meta name="description" content="Полная инструкция по установке MultipointColor 2.5: приёмка со сканером, выдача и корзина, ручное присвоение крупногабаритных и составных ячеек, касса, история ячеек, дизайн, синхронизация с Яндекс Диском, резервные копии и контакты автора.">
   <meta name="theme-color" content="#0b0d1a">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="MultipointColor 2.4 — инструкция по установке и все возможности">
-  <meta property="og:description" content="Что умеет userscript MultipointColor 2.4, как его установить и настроить синхронизацию. Контакты автора и ссылки на скачивание.">
+  <meta property="og:title" content="MultipointColor 2.5 — инструкция по установке и все возможности">
+  <meta property="og:description" content="Что умеет userscript MultipointColor 2.5, как его установить и настроить синхронизацию. Контакты автора и ссылки на скачивание.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -48,7 +48,7 @@
     <section class="hero" id="top">
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Версия 2.4 · совместимость с сайтом 1.10.2</p>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Версия 2.5 · совместимость с сайтом 1.10.2</p>
           <h1>MultipointColor</h1>
           <p class="hero-lead">Рабочий стол оператора пункта выдачи, собранный вокруг реальных задач смены: быстрая приёмка, выдача без лишних кликов, понятная касса и порядок в ячейках.</p>
           <div class="hero-actions">
@@ -68,7 +68,7 @@
           <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
 
           <ul class="hero-facts" aria-label="Коротко о скрипте">
-            <li><strong>2.4</strong><span>стабильный релиз</span></li>
+            <li><strong>2.5</strong><span>стабильный релиз</span></li>
             <li><strong>7</strong><span>модулей в менеджере</span></li>
             <li><strong>0 ₽</strong><span>заказ тоже считается выданным</span></li>
             <li><strong>GitHub</strong><span>автообновление</span></li>
@@ -80,7 +80,7 @@
             <div class="console-bar">
               <span class="console-dots"><i></i><i></i><i></i></span>
               <span class="console-title">MultiPoint · Выдача заказа</span>
-              <span class="console-version">v2.4</span>
+              <span class="console-version">v2.5</span>
             </div>
             <div class="console-body">
               <aside class="mock-side">
@@ -169,7 +169,7 @@
           <div class="about-grid">
             <div class="about-copy">
               <p>Скрипт работает на <strong>operator.multi-point.org</strong> и <strong>operator.multi-point.net</strong>, запускается в Tampermonkey или другом userscript-менеджере и обновляется с GitHub. Данные хранятся в вашем браузере, а при желании — синхронизируются через ваш Яндекс Диск.</p>
-              <p>В версию 2.4 вошёл весь функционал предыдущих сборок: автоприём со сканером и голосовой озвучкой, обычные, габаритные, крупногабаритные и составные ячейки, их ручное присвоение, переход «Габарита» к следующей свободной ячейке после приёма, выдача, корзина, касса, пакеты, история, база получателей, резервные копии, темы, студия оформления, новогодний режим и мобильная адаптация.</p>
+              <p>В версию 2.5 вошёл весь функционал предыдущих сборок: автоприём со сканером и голосовой озвучкой, обычные, габаритные, крупногабаритные и составные ячейки, их ручное присвоение, переход «Габарита» к следующей свободной ячейке после приёма, выдача, корзина, касса, пакеты, история, база получателей, резервные копии, темы, студия оформления, новогодний режим, мобильная адаптация и переключение на тестовую ветку в разделе обновлений.</p>
             </div>
             <div class="note-card">
               <p class="note-title">Важно понимать</p>
@@ -249,7 +249,7 @@
               <div class="step-num" aria-hidden="true">4</div>
               <div class="step-body">
                 <h3>Проверьте обновления и настройте модули</h3>
-                <p>В левом меню откройте <strong>«Дополнительно → Обновления»</strong>: там видна версия, патчноуты и кнопка проверки GitHub. Управление разделами находится в <strong>менеджере модулей</strong> — о нём отдельный раздел ниже.</p>
+                <p>В левом меню откройте <strong>«Дополнительно → Обновления»</strong>: там видна версия, патчноуты, кнопка проверки GitHub и переключение на тестовую ветку. Управление разделами находится в <strong>менеджере модулей</strong> — о нём отдельный раздел ниже.</p>
               </div>
             </li>
           </ol>
@@ -509,7 +509,7 @@
               <article class="feature-card">
                 <span class="feature-tag">Обновления</span>
                 <h4>Автообновление с GitHub</h4>
-                <p>В метаданных скрипта прописаны адреса обновления и загрузки с GitHub. В разделе «Дополнительно → Обновления» можно проверить последнюю версию, посмотреть патчноуты всех версий и открыть установку обновления в Tampermonkey. Пользовательские данные и настройки сохраняются.</p>
+                <p>В метаданных скрипта прописаны адреса обновления и загрузки с GitHub. В разделе «Дополнительно → Обновления» можно проверить последнюю версию, посмотреть патчноуты стабильных версий и открыть установку обновления в Tampermonkey. Там же есть блок тестовой ветки: переход на тестовый билд следующей версии и возврат на стабильную сборку. Пользовательские данные и настройки сохраняются.</p>
               </article>
             </div>
           </div>
@@ -713,7 +713,7 @@
         <span class="brand-mark" aria-hidden="true">MC</span>
         <div>
           <strong>MultipointColor</strong>
-          <p>Неофициальное расширение для операторов ПВЗ. Версия 2.4 · сайт 1.10.2.</p>
+          <p>Неофициальное расширение для операторов ПВЗ. Версия 2.5 · сайт 1.10.2.</p>
         </div>
       </div>
       <div class="footer-links">
@@ -729,3 +729,4 @@
   <script src="app.js"></script>
 </body>
 </html>
+

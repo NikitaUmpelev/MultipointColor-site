@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MultipointColor v.1 BETA
 // @namespace    http://tampermonkey.net/
-// @version      2.4
-// @description  MultipointColor 2.4 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), ручное присвоение крупногабаритных и составных ячеек, кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс с переходом к следующей свободной ячейке после приёма, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
+// @version      2.5
+// @description  MultipointColor 2.5 — стабильная версия: автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), ручное присвоение крупногабаритных и составных ячеек, кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс с переходом к следующей свободной ячейке после приёма, переключение на тестовую ветку в разделе обновлений, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
 // @downloadURL  https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @updateURL    https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @match        https://operator.multi-point.org/*
@@ -240,23 +240,28 @@
                 return String(GM_info.script.version);
             }
         } catch (e) { /* вне Tampermonkey используем значение ниже */ }
-        return '2.4';
+        return '2.5';
     })();
-    const IS_TEST_BUILD = /-testing$/i.test(SCRIPT_VERSION);
+    const IS_TEST_BUILD = /t\d+(?:[-.]|$)/i.test(SCRIPT_VERSION) || /-testing$/i.test(SCRIPT_VERSION);
     const UPDATE_FILE_NAME = IS_TEST_BUILD ? 'MultipointColor-testing.user.js' : 'MultipointColor.user.js';
     const SITE_VERSION = '1.10.2';
-    const UPDATE_FALLBACK_URL = 'https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js';
     const UPDATE_STABLE_URL = 'https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js';
-    const UPDATE_SCRIPT_URL = (() => {
-        try {
-            if (typeof GM_info !== 'undefined' && GM_info && GM_info.script) {
-                const url = GM_info.script.downloadURL || GM_info.script.updateURL;
-                if (url) return String(url);
-            }
-        } catch (e) { /* используем ссылку из метаданных */ }
-        return UPDATE_FALLBACK_URL;
-    })();
+    const UPDATE_TEST_URL = 'https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor-testing.user.js';
+    const UPDATE_CHANNEL_URL = IS_TEST_BUILD ? UPDATE_TEST_URL : UPDATE_STABLE_URL;
+    const UPDATE_FALLBACK_URL = UPDATE_CHANNEL_URL;
+    const UPDATE_SCRIPT_URL = UPDATE_CHANNEL_URL;
     const SCRIPT_CHANGELOG = [
+        {
+            version: '2.5',
+            date: '22.12.2026',
+            title: 'Переключение на тестовую ветку в разделе обновлений',
+            items: [
+                'В окне «Обновления» появился блок тестовой ветки: можно перейти на тестовый билд следующей версии и вернуться обратно на стабильную ветку.',
+                'Нумерация тестовых сборок — номер следующей версии с пометкой t1, t2 и далее по порядку.',
+                'Улучшено сравнение версий: корректно распознаются номера с буквенной пометкой после номера версии и приоритет стабильной версии над тестовой.',
+                'Версия 2.5 — функции 2.4 сохранены.'
+            ]
+        },
         {
             version: '2.4',
             date: '22.12.2026',
@@ -2970,6 +2975,8 @@
             .mp-upd-status-card.available { border-left-color: var(--mpc-warning); background: #fffaf0; }
             .mp-upd-status-card.current { border-left-color: var(--mpc-success); background: var(--mpc-success-soft); }
             .mp-upd-status-card.error { border-left-color: var(--mpc-danger); background: var(--mpc-danger-soft); }
+            .mp-upd-channel-card { border-left-color: var(--mpc-violet); }
+            .mp-upd-channel-name { font-size: 18px; font-weight: 800; color: var(--mpc-ink); line-height: 1.25; margin-top: 2px; }
             .mp-upd-status-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
             .mp-upd-kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--mpc-ink-3); font-weight: 700; }
             .mp-upd-current { font-size: 22px; font-weight: 800; color: var(--mpc-ink); line-height: 1.2; margin-top: 2px; }
@@ -8452,6 +8459,8 @@
 
     let updateState = { status: 'idle', latest: '', checkedAt: 0, error: '', pageOpenedAt: 0 };
     let updatesCheckPromise = null;
+    let testChannelState = { loading: false, latest: '', checkedAt: 0, error: '' };
+    let testChannelPromise = null;
 
     function parseUserscriptMeta(text) {
         const src = String(text || '');
@@ -8473,7 +8482,7 @@
     function compareScriptVersions(a, b) {
         const parse = (v) => {
             const s = String(v || '').trim().replace(/^v/i, '');
-            const m = s.match(/^(\d+(?:\.\d+)*)(?:-([0-9A-Za-z.-]+))?/);
+            const m = s.match(/^(\d+(?:\.\d+)*)(?:[-.]?([0-9A-Za-z][0-9A-Za-z.-]*))?$/);
             if (!m) return null;
             return {
                 nums: m[1].split('.').map(n => parseInt(n, 10) || 0),
@@ -8537,6 +8546,34 @@
         });
     }
 
+    function checkTestChannel(manual) {
+        if (testChannelPromise) return testChannelPromise;
+        testChannelState.loading = true;
+        testChannelState.error = '';
+        refreshUpdatesUi();
+        testChannelPromise = (async () => {
+            try {
+                const text = await fetchUpdateScriptText(UPDATE_TEST_URL);
+                const meta = parseUserscriptMeta(text);
+                if (!meta.version) throw new Error(`в тестовой ветке не найден @version (${UPDATE_FILE_NAME})`);
+                testChannelState = { loading: false, latest: meta.version, checkedAt: Date.now(), error: '' };
+                if (manual) showNotification(`🧪 Доступна тестовая сборка ${meta.version}`, 'ok');
+            } catch (e) {
+                testChannelState = {
+                    loading: false,
+                    latest: '',
+                    checkedAt: Date.now(),
+                    error: String(e && e.message ? e.message : e || 'тестовая ветка недоступна')
+                };
+                if (manual) showNotification('❌ Не удалось проверить тестовую ветку', 'err');
+            } finally {
+                testChannelPromise = null;
+                refreshUpdatesUi();
+            }
+        })();
+        return testChannelPromise;
+    }
+
     function refreshUpdatesUi() {
         const modal = document.getElementById('mp-updates-modal');
         if (!modal) return;
@@ -8547,6 +8584,8 @@
         const note = modal.querySelector('#mp-upd-note');
         const checkBtn = modal.querySelector('#mp-upd-check');
         const installBtn = modal.querySelector('#mp-upd-install');
+        const channelStatus = modal.querySelector('#mp-upd-channel-status');
+        const channelSwitch = modal.querySelector('#mp-upd-channel-switch');
         const checking = updateState.status === 'checking' || !!updatesCheckPromise;
         let badgeText = 'Не проверялось';
         let badgeCls = 'idle';
@@ -8595,6 +8634,26 @@
             } else {
                 note.textContent = 'Проверка не заменяет автообновление Tampermonkey: браузер всё равно покажет страницу подтверждения установки.';
             }
+        }
+        if (channelStatus) {
+            if (IS_TEST_BUILD) {
+                channelStatus.textContent = `Установлена тестовая сборка ${SCRIPT_VERSION}. Ниже показаны патчноуты стабильных версий.`;
+            } else if (testChannelState.loading) {
+                channelStatus.textContent = 'Проверяю тестовую ветку на GitHub…';
+            } else if (testChannelState.latest) {
+                channelStatus.textContent = `В тестовой ветке доступна сборка ${testChannelState.latest}. Её можно установить поверх текущей версии.`;
+            } else if (testChannelState.error) {
+                channelStatus.textContent = 'Тестовая сборка сейчас недоступна. Попробуйте проверить ещё раз позже.';
+            } else {
+                channelStatus.textContent = 'Тестовая ветка — сборки следующей версии с пометкой t1, t2 и далее по порядку.';
+            }
+        }
+        if (channelSwitch) {
+            channelSwitch.disabled = !IS_TEST_BUILD && testChannelState.loading;
+            if (IS_TEST_BUILD) channelSwitch.textContent = '↩️ Вернуться на стабильную сборку';
+            else channelSwitch.textContent = testChannelState.latest
+                ? `🧪 Перейти на тестовую сборку ${testChannelState.latest}`
+                : '🧪 Проверить тестовую ветку';
         }
     }
 
@@ -8670,7 +8729,7 @@
             </div>
             <h2>Обновления</h2>
             <p class="mp-muted" style="margin-top:0;">Проверка идёт по файлу в GitHub. Обновление устанавливается через Tampermonkey: откроется его страница установки, где нужно подтвердить замену версии. Данные и настройки сохраняются.</p>
-            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную версию 2.4. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
+            ${IS_TEST_BUILD ? `<div class="mp-upd-test-note"><b>Тестовая сборка ${escHtml(SCRIPT_VERSION)} — устанавливается по желанию.</b> Она не заменяет стабильную ветку. После установки обновления скрипт покажет уведомление об успешном автообновлении.</div>` : ''}
             <div class="mp-upd-status-card" id="mp-upd-card">
                 <div class="mp-upd-status-top">
                     <div>
@@ -8688,27 +8747,58 @@
                 <div class="mp-upd-note" id="mp-upd-note"></div>
                 <div class="mp-upd-manual"><a href="${escHtml(UPDATE_SCRIPT_URL)}" target="_blank" rel="noopener" id="mp-upd-direct">Открыть страницу обновления в Tampermonkey вручную</a>${IS_TEST_BUILD ? ` <span class="mp-upd-manual-sep">·</span> <a href="${escHtml(UPDATE_STABLE_URL)}" target="_blank" rel="noopener" id="mp-upd-stable">Перейти на стабильную ветку</a>` : ''}</div>
             </div>
+            <div class="mp-upd-status-card mp-upd-channel-card" id="mp-upd-channel">
+                <div class="mp-upd-status-top">
+                    <div>
+                        <div class="mp-upd-kicker">Ветка обновлений</div>
+                        <div class="mp-upd-channel-name">${IS_TEST_BUILD ? 'Тестовая сборка' : 'Стабильная ветка'}</div>
+                    </div>
+                </div>
+                <div class="mp-upd-status-text" id="mp-upd-channel-status"></div>
+                <div class="mp-upd-actions">
+                    <button type="button" class="mp-tools-btn ${IS_TEST_BUILD ? 'gray' : 'violet'}" id="mp-upd-channel-switch">${IS_TEST_BUILD ? '↩️ Вернуться на стабильную сборку' : '🧪 Проверить тестовую ветку'}</button>
+                </div>
+            </div>
             <h3>Патчноуты всех версий (${SCRIPT_CHANGELOG.length})</h3>
             <div class="mp-upd-changelog" id="mp-upd-changelog">${getUpdatesChangelogHtml()}</div>`;
     }
 
-    function openUpdateInstallPage() {
+    function openScriptInstallPage(url, notificationText) {
         updateState.pageOpenedAt = Date.now();
         refreshUpdatesUi();
         let opened = null;
         try {
-            opened = window.open(UPDATE_SCRIPT_URL, '_blank');
+            opened = window.open(url, '_blank');
         } catch (e) {
             opened = null;
         }
         if (opened) {
             try { opened.opener = null; } catch (e) { /* ignore */ }
-            showNotification('⬇️ Открыта страница обновления Tampermonkey — подтвердите установку', 'ok');
+            showNotification(notificationText || '⬇️ Открыта страница обновления Tampermonkey — подтвердите установку', 'ok');
             return true;
         }
         showNotification('⬇️ Открываю страницу обновления Tampermonkey…', 'ok');
-        window.location.href = UPDATE_SCRIPT_URL;
+        window.location.href = url;
         return false;
+    }
+
+    function openUpdateInstallPage() {
+        return openScriptInstallPage(UPDATE_CHANNEL_URL, '⬇️ Открыта страница обновления Tampermonkey — подтвердите установку');
+    }
+
+    async function switchUpdateChannel() {
+        if (IS_TEST_BUILD) {
+            openScriptInstallPage(UPDATE_STABLE_URL, '↩️ Открыта установка стабильной сборки — подтвердите в Tampermonkey');
+            return;
+        }
+        if (!testChannelState.latest && !testChannelState.loading) {
+            await checkTestChannel(true);
+        }
+        if (!testChannelState.latest) {
+            if (testChannelState.error) showNotification('❌ Тестовая сборка недоступна: ' + testChannelState.error, 'err');
+            return;
+        }
+        openScriptInstallPage(UPDATE_TEST_URL, `🧪 Открыта установка тестовой сборки ${testChannelState.latest} — подтвердите в Tampermonkey`);
     }
 
     async function initiateUpdate() {
@@ -8726,7 +8816,7 @@
             updateState.pageOpenedAt = Date.now();
             refreshUpdatesUi();
             showNotification(`⬇️ Открываю обновление до ${updateState.latest}…`, 'ok');
-            setTimeout(() => { window.location.href = UPDATE_SCRIPT_URL; }, 300);
+            setTimeout(() => { window.location.href = UPDATE_CHANNEL_URL; }, 300);
         } else if (updateState.status === 'current') {
             showNotification(`✅ Установлена актуальная версия ${SCRIPT_VERSION}`, 'ok');
         } else if (updateState.status === 'error') {
@@ -8743,6 +8833,8 @@
         modal.querySelector('#mp-upd-close').onclick = () => { modal.style.display = 'none'; };
         modal.querySelector('#mp-upd-check').onclick = () => { checkForUpdates({ manual: true }); };
         modal.querySelector('#mp-upd-install').onclick = () => { initiateUpdate(); };
+        const channelSwitch = modal.querySelector('#mp-upd-channel-switch');
+        if (channelSwitch) channelSwitch.onclick = () => { switchUpdateChannel(); };
         const direct = modal.querySelector('#mp-upd-direct');
         if (direct) {
             direct.addEventListener('click', () => {
@@ -8753,6 +8845,10 @@
         refreshUpdatesUi();
         const stale = !updateState.checkedAt || Date.now() - updateState.checkedAt > 5 * 60 * 1000;
         if (updateState.status === 'idle' || stale) checkForUpdates({ silent: true });
+        if (!IS_TEST_BUILD) {
+            const testStale = !testChannelState.checkedAt || Date.now() - testChannelState.checkedAt > 5 * 60 * 1000;
+            if (!testChannelState.loading && testStale) checkTestChannel(false);
+        }
     }
 
     // ---------- История ----------
