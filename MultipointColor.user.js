@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         MultipointColor v.1 BETA
 // @namespace    http://tampermonkey.net/
-// @version      2.6
-// @description  MultipointColor 2.6 — стабильная версия: ускоренная загрузка и оптимизированные пересчёты, автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), ручное присвоение крупногабаритных и составных ячеек, кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс с переходом к следующей свободной ячейке после приёма, переключение на тестовую ветку в разделе обновлений, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
+// @version      3.0
+// @description  MultipointColor 3.0 — стабильная версия: поиск в выдаче заказов по ФИО, телефону, последним цифрам и любым параметрам заказа, замена и снятие ячейки прямо в списке выдачи с быстрым вводом номера, центр управления модулями с глубокими настройками функций, коэффициентов и формул расчёта, оптимизация быстродействия, ускоренная загрузка, автоприём заказов сканером с голосовой озвучкой ячейки, габаритные, крупногабаритные и составные ячейки (5+г), ручное присвоение крупногабаритных и составных ячеек, кнопки «Габарит» и «Габарит+обычная» в приёмке на баланс с переходом к следующей свободной ячейке после приёма, переключение на тестовую ветку в разделе обновлений, тёмная и светлая тема, студия дизайна, новогодний режим, приёмка, выдача, корзина, ячейки, история, касса, пакеты, база получателей, резервная копия, синхронизация через Яндекс Диск и адаптация для телефонов. Функции Multi-Point 2.0 сохранены, адаптация под сайт 1.10.2.
 // @downloadURL  https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @updateURL    https://raw.githubusercontent.com/NikitaUmpelev/MultiPointColor/main/MultipointColor.user.js
 // @match        https://operator.multi-point.org/*
@@ -240,7 +240,7 @@
                 return String(GM_info.script.version);
             }
         } catch (e) { /* вне Tampermonkey используем значение ниже */ }
-        return '2.6';
+        return '3.0';
     })();
     const IS_TEST_BUILD = /t\d+(?:[-.]|$)/i.test(SCRIPT_VERSION) || /-testing$/i.test(SCRIPT_VERSION);
     const UPDATE_FILE_NAME = IS_TEST_BUILD ? 'MultipointColor-testing.user.js' : 'MultipointColor.user.js';
@@ -251,6 +251,50 @@
     const UPDATE_FALLBACK_URL = UPDATE_CHANNEL_URL;
     const UPDATE_SCRIPT_URL = UPDATE_CHANNEL_URL;
     const SCRIPT_CHANGELOG = [
+        {
+            version: '3.0',
+            date: '23.12.2026',
+            title: 'Стабильный релиз 3.0: поиск и ячейки в выдаче, центр управления модулями',
+            items: [
+                'Поиск в списке «Выдача заказов» ищет по любым данным заказа: ФИО, телефон (в форматах «+7 949 388-53-06», «8 949…» и по отдельным цифрам), номер заказа (включая последние 4 цифры без дефиса), штрих-код, трек-номер, поставщик, отправитель, сумма, даты и ячейка.',
+                'Строка выдачи дополняется телефоном получателя из данных сайта. Поле поиска автоматически получает фокус сразу при открытии — в том числе на узких экранах, — не перехватывается сканером и возвращает фокус после закрытия окон и клика по строке; первый найденный заказ открывается по Enter.',
+                'Плашка ячейки в строке выдачи стала кнопкой: нажмите на неё, чтобы заменить или снять ячейку. Для заказов без ячейки доступна кнопка «Присвоить», а в окне выбора — быстрое поле ввода (5, 5г, 5+г, 5кг) и кнопка «Снять ячейку». История, занятость ячеек, бейдж и поиск обновляются сразу.',
+                'Центр управления модулями: вкладки «Модули», «Формулы и коэффициенты» и «Сервис», поиск по настройкам, включение и выключение функций, коэффициенты (цена за кг, проценты, пороги, доли вычета), параметры интервалов и лимитов, редактирование и сброс формул расчёта.',
+                'Оптимизация быстродействия: кэширование сводки кассы, индексов истории и занятости ячеек, однократная компиляция формул, разгрузка фоновых проверок списков, наблюдателей и новогоднего режима.',
+                'Версия 3.0 — все функции 2.6 сохранены.'
+            ]
+        },
+        {
+            version: '3.0t4',
+            date: '23.12.2026',
+            title: 'Тестовая сборка: поиск в выдаче и удобная замена ячейки',
+            items: [
+                'Поиск в списке «Выдача заказов» теперь ищет по любым данным заказа: ФИО, телефон, номер заказа (в том числе по последним 4 цифрам без дефиса, например «2271» для «538227-1»), штрих-код, трек-номер, поставщик, отправитель, сумма, даты и ячейка.',
+                'Строка выдачи дополняется телефоном получателя из данных сайта; поиск понимает номера в форматах «+7 949 388-53-06», «8 949…» и по отдельным цифрам.',
+                'Поле поиска в выдаче автоматически получает фокус сразу при открытии — в том числе на узких экранах, и больше не перехватывается скрытым полем сканера сайта. После закрытия окон и клика по строке фокус возвращается в поиск.',
+                'Исправлено открытие первого найденного заказа по Enter из поля поиска выдачи.',
+                'Плашка ячейки в строке выдачи стала кнопкой: нажмите на неё, чтобы заменить ячейку заказа или снять её. Для заказов без ячейки по-прежнему доступна кнопка «Присвоить».',
+                'В окне выбора ячейки появилось быстрое поле ввода номера (5, 5г, 5+г, 5кг) с выбором по Enter и кнопка «Снять ячейку» при замене; занятость ячеек пересчитывается сразу.',
+                'Версия 3.0t4 — все функции 3.0t3 сохранены.'
+            ]
+        },
+        {
+            version: '3.0t3',
+            date: '23.12.2026',
+            title: 'Тестовая сборка: быстродействие и разгрузка фоновых процессов',
+            items: [
+                'Пользовательские формулы компилируются один раз и переиспользуются: пересчёт сумм в выдаче и корзине больше не создаёт новую функцию при каждом обновлении.',
+                'Параметры модулей хранятся в индексе — выбор значения по ключу больше не перебирает весь список настроек.',
+                'Сводка кассы («Итоги дня», остаток, выручка за день и неделю) считается за один проход по операциям и кэшируется до изменения данных.',
+                'Индекс ячеек по истории получателей кэшируется до изменения истории — список выдачи и инвентаризация не пересобирают его при каждом обновлении.',
+                'Определение маркетплейса на странице заказа больше не клонирует весь блок #content каждые две секунды.',
+                'Наблюдатель за списком в приёмке объединяет частые изменения DOM в один отложенный пересчёт.',
+                'Список выдачи и «Просмотренные» больше не обходят все строки каждую секунду без изменений — проверка идёт по количеству строк с периодической полной сверкой.',
+                'Новогодний снег рисуется без дорогой тени на каждой снежинке и с ограничением 30 кадров в секунду.',
+                'Поиск по списку читает текст строки один раз, уменьшено количество лишних запросов к хранилищу пакетов.',
+                'Версия 3.0t3 — все функции 3.0t2 сохранены.'
+            ]
+        },
         {
             version: '2.6',
             date: '22.12.2026',
@@ -602,17 +646,283 @@
         cash: true,
         history: true,
         tools: true,
-        recipientCellSuggest: true
+        recipientCellSuggest: true,
+        scannerAutoAccept: true,
+        voiceCellAnnounce: true,
+        acceptSound: true,
+        acceptAutoAdvance: true,
+        autoSelectAllPlaces: true,
+        issuanceCellBanner: true,
+        issuanceReportActions: true,
+        templateEmployee: true,
+        templateFlyer: true,
+        templateRefusal: true,
+        templateWb5: true,
+        templateYandex: true,
+        cashChangeCalc: true,
+        cashPackages: true,
+        cart: true,
+        inventory: true,
+        viewedMarketplace: true,
+        newYear: true,
+        yandexSync: true,
+        toolPackages: true,
+        toolClients: true,
+        toolBackup: true,
+        toolImport: true,
+        toolStorage: true
     };
+
+    const MODULE_CONFIG_KEY = 'mp_module_config';
+    const MODULE_PARAM_DEFS = [
+        { key: 'scanMinChars', module: 'acceptance', label: 'Минимум символов для скана', def: 4, min: 1, max: 32, step: 1, unit: 'симв.' },
+        { key: 'scanMaxSpanMs', module: 'acceptance', label: 'Макс. длительность ввода скана', def: 1000, min: 100, max: 10000, step: 50, unit: 'мс' },
+        { key: 'scanMaxAvgMs', module: 'acceptance', label: 'Макс. средний интервал между символами', def: 55, min: 5, max: 500, step: 1, unit: 'мс' },
+        { key: 'scannerAcceptResetMs', module: 'acceptance', label: 'Пауза после автоприёма', def: 5000, min: 500, max: 60000, step: 500, unit: 'мс' },
+        { key: 'speechRate', module: 'acceptance', label: 'Скорость речи', def: 1.08, min: 0.5, max: 2, step: 0.01, unit: '' },
+        { key: 'speechPitch', module: 'acceptance', label: 'Тон речи', def: 1, min: 0, max: 2, step: 0.05, unit: '' },
+        { key: 'speechVolume', module: 'acceptance', label: 'Громкость речи', def: 1, min: 0, max: 1, step: 0.05, unit: '' },
+        { key: 'issuanceRefreshMs', module: 'issuance', label: 'Обновление данных выдачи', def: 5000, min: 500, max: 60000, step: 500, unit: 'мс' },
+        { key: 'kgPricePerKg', module: 'autocalc', label: 'Цена крупногабарита за 1 кг', def: 20, min: 0, max: 1000, step: 1, unit: '₽' },
+        { key: 'refusalStdRate', module: 'autocalc', label: 'Вычет при обычном отказе', def: 0.10, min: 0, max: 1, step: 0.01, unit: 'доля' },
+        { key: 'refusalEmpRate', module: 'autocalc', label: 'Вычет при отказе сотрудника', def: 0.05, min: 0, max: 1, step: 0.01, unit: 'доля' },
+        { key: 'yandexClientPercent', module: 'autocalc', label: 'Яндекс Маркет: процент клиента', def: 10, min: 0, max: 100, step: 1, unit: '%' },
+        { key: 'yandexEmployeePercent', module: 'autocalc', label: 'Яндекс Маркет: процент сотрудника', def: 5, min: 0, max: 100, step: 1, unit: '%' },
+        { key: 'wb5MinSum', module: 'autocalc', label: 'Отказ 5% ВБ: минимальная сумма заказа', def: 250, min: 1, max: 100000, step: 1, unit: '₽' },
+        { key: 'wb5Multiplier', module: 'autocalc', label: 'Отказ 5% ВБ: множитель A', def: 20, min: 0, max: 1000, step: 0.1, unit: '' },
+        { key: 'wb5Threshold', module: 'autocalc', label: 'Отказ 5% ВБ: порог C', def: 5000, min: 0, max: 1000000, step: 100, unit: '₽' },
+        { key: 'wb5HighDivisor', module: 'autocalc', label: 'Отказ 5% ВБ: делитель при C не ниже порога', def: 20, min: 0.1, max: 1000, step: 0.1, unit: '' },
+        { key: 'wb5LowDivisor', module: 'autocalc', label: 'Отказ 5% ВБ: делитель при C ниже порога', def: 10, min: 0.1, max: 1000, step: 0.1, unit: '' },
+        { key: 'wb5EmployeeDivisor', module: 'autocalc', label: 'Отказ 5% ВБ: делитель для сотрудника', def: 2, min: 0.1, max: 1000, step: 0.1, unit: '' },
+        { key: 'changeRoundStep', module: 'cash', label: 'Шаг подсказки для ровной сдачи', def: 50, min: 1, max: 1000, step: 1, unit: '₽' },
+        { key: 'archiveDays', module: 'history', label: 'Дней до архива истории', def: 13, min: 1, max: 365, step: 1, unit: 'дн.' },
+        { key: 'todayStatsRefreshMs', module: 'tools', label: 'Автообновление «Итогов дня»', def: 15000, min: 1000, max: 300000, step: 1000, unit: 'мс' },
+        { key: 'clientsListLimit', module: 'tools', label: 'Лимит строк в базе получателей', def: 200, min: 20, max: 1000, step: 10, unit: 'строк' },
+        { key: 'syncPollMs', module: 'yandexSync', label: 'Интервал фоновой синхронизации', def: 60000, min: 5000, max: 600000, step: 5000, unit: 'мс' }
+    ];
+    const MODULE_FORMULA_DEFS = [
+        {
+            key: 'employeeAmount',
+            module: 'autocalc',
+            label: 'Сумма к оплате для сотрудника',
+            vars: 'base — сумма заказа, kg — вес в кг, kgPrice — цена за кг',
+            def: 'kg > 0 ? Math.min(base, kg * kgPrice + Math.ceil((base - kg * kgPrice) / 2)) : Math.ceil(base / 2)'
+        },
+        {
+            key: 'refusalStd',
+            module: 'autocalc',
+            label: 'Обычный отказ: сумма к оплате',
+            vars: 'base — сумма заказа, refusedSum — сумма позиций отказа, stdRate — доля вычета',
+            def: 'Math.max(0, Math.round(base - refusedSum * stdRate))'
+        },
+        {
+            key: 'refusalEmp',
+            module: 'autocalc',
+            label: 'Отказ сотрудника: сумма к оплате',
+            vars: 'employeeSum — сумма сотрудника, refusedSum — сумма отказа, empRate — доля вычета',
+            def: 'Math.max(0, Math.round(employeeSum - refusedSum * empRate))'
+        },
+        {
+            key: 'wb5Base',
+            module: 'autocalc',
+            label: 'Отказ 5% ВБ: формула C',
+            vars: 'A — сумма заказа, B — сумма отказа, wb5Multiplier — множитель A',
+            def: 'Math.round((A * wb5Multiplier - B) * 100) / 100'
+        },
+        {
+            key: 'wb5Taken',
+            module: 'autocalc',
+            label: 'Отказ 5% ВБ: итоговая сумма',
+            vars: 'C — результат C, isEmployee — 1 для сотрудника, wb5Threshold, wb5HighDivisor, wb5LowDivisor, wb5EmployeeDivisor',
+            def: 'isEmployee ? Math.ceil(Math.ceil((C >= wb5Threshold ? C / wb5HighDivisor : C / wb5LowDivisor) - 1e-9) / wb5EmployeeDivisor) : Math.ceil((C >= wb5Threshold ? C / wb5HighDivisor : C / wb5LowDivisor) - 1e-9)'
+        },
+        {
+            key: 'yandexTaken',
+            module: 'autocalc',
+            label: 'Яндекс Маркет: сумма к оплате',
+            vars: 'total — сумма выкупа, percent — процент (клиент или сотрудник), isEmployee',
+            def: 'Math.round(total * percent / 100)'
+        }
+    ];
+    const DEFAULT_MODULE_CONFIG = (() => {
+        const cfg = {};
+        MODULE_PARAM_DEFS.forEach(d => { cfg[d.key] = d.def; });
+        cfg.formulas = {};
+        MODULE_FORMULA_DEFS.forEach(d => { cfg.formulas[d.key] = d.def; });
+        return cfg;
+    })();
+    const MODULE_CATALOG = [
+        {
+            id: 'acceptance', icon: '📥', title: 'Приёмка заказов',
+            desc: 'Панель «Ячейка в работе», сканер, автоприём, озвучка, ячейки и подсказки по получателю.',
+            settings: [
+                ['scannerAutoAccept', 'Автоприём заказов сканером'],
+                ['voiceCellAnnounce', 'Голосовая озвучка ячейки'],
+                ['acceptSound', 'Звуковой сигнал успешной приёмки'],
+                ['acceptAutoAdvance', 'Переход «Габарита» к следующей свободной ячейке'],
+                ['autoSelectAllPlaces', 'Отмечать все места заказа при выборе строки'],
+                ['recipientCellSuggest', 'Подставлять ячейку по получателю']
+            ]
+        },
+        {
+            id: 'issuance', icon: '📤', title: 'Выдача заказов',
+            desc: 'Панель выдачи, крупный номер ячейки, присвоение ячеек в списке и отчёты.',
+            settings: [
+                ['issuanceCellBanner', 'Крупный блок ячейки в панели выдачи'],
+                ['issuanceReportActions', 'Кнопки «Скриншот» и «Текст» после выдачи']
+            ]
+        },
+        {
+            id: 'autocalc', icon: '🧮', title: 'Автоподсчёт и шаблоны',
+            desc: 'Комментарии, сотрудник, флаер, отказы, «Отказ 5% ВБ», Яндекс Маркет и формулы.',
+            settings: [
+                ['templateEmployee', 'Шаблон «Сотрудник»'],
+                ['templateFlyer', 'Шаблон «Флаер»'],
+                ['templateRefusal', 'Модуль «Отказ»'],
+                ['templateWb5', 'Модуль «Отказ 5% ВБ»'],
+                ['templateYandex', 'Модуль «Яндекс Маркет»']
+            ]
+        },
+        {
+            id: 'cash', icon: '💰', title: 'Касса и оплата',
+            desc: 'Способы оплаты, калькулятор сдачи, пакеты в выдаче и запись операций.',
+            settings: [
+                ['cashChangeCalc', 'Калькулятор сдачи'],
+                ['cashPackages', 'Блок пакетов в панели выдачи']
+            ]
+        },
+        {
+            id: 'history', icon: '🗂️', title: 'История ячеек и касса',
+            desc: 'История заказов, архивация, меню кассы и база получателей.',
+            settings: []
+        },
+        {
+            id: 'cart', icon: '🛒', title: 'Корзина заказов',
+            desc: 'Карточки заказов в корзине, общая сумма, сдача, пакеты и шаблоны.',
+            settings: []
+        },
+        {
+            id: 'tools', icon: '📦', title: 'Инструменты и сервисы',
+            desc: 'Пакеты, база получателей, резервная копия, импорт, адресное хранение и итоги дня.',
+            settings: [
+                ['toolPackages', 'Продажа пакетов'],
+                ['toolClients', 'База получателей'],
+                ['toolBackup', 'Резервная копия'],
+                ['toolImport', 'Импорт и перенос данных'],
+                ['toolStorage', 'Адресное хранение']
+            ]
+        },
+        {
+            id: 'inventory', icon: '📋', title: 'Инвентаризация',
+            desc: 'Панель поиска, фильтр и отметки найденных позиций при инвентаризации.',
+            settings: []
+        },
+        {
+            id: 'viewedMarketplace', icon: '👁️', title: 'Просмотренные маркетплейсы',
+            desc: 'Улучшенный список просмотренных заказов по маркетплейсам.',
+            settings: []
+        },
+        {
+            id: 'newYear', icon: '🎄', title: 'Новогодний режим',
+            desc: 'Снег, открытка, снеговик и поздравления в праздничный сезон.',
+            settings: []
+        },
+        {
+            id: 'yandexSync', icon: '☁️', title: 'Синхронизация с Яндекс Диском',
+            desc: 'Фоновая синхронизация данных между устройствами.',
+            settings: []
+        }
+    ];
+    let moduleConfig = null;
+    function loadModuleConfig() {
+        const raw = GM.get(MODULE_CONFIG_KEY, null);
+        const src = raw && typeof raw === 'object' ? raw : {};
+        const out = {};
+        MODULE_PARAM_DEFS.forEach(d => {
+            let v = Number(src[d.key]);
+            if (!Number.isFinite(v)) v = d.def;
+            out[d.key] = Math.min(d.max, Math.max(d.min, v));
+        });
+        out.formulas = {};
+        const rawFormulas = src.formulas && typeof src.formulas === 'object' ? src.formulas : {};
+        MODULE_FORMULA_DEFS.forEach(d => {
+            const text = rawFormulas[d.key];
+            out.formulas[d.key] = typeof text === 'string' && text.trim() ? text.trim().slice(0, 800) : d.def;
+        });
+        return out;
+    }
+    function saveModuleConfig() {
+        const out = {};
+        MODULE_PARAM_DEFS.forEach(d => {
+            let v = Number(moduleConfig[d.key]);
+            if (!Number.isFinite(v)) v = d.def;
+            out[d.key] = Math.min(d.max, Math.max(d.min, v));
+            moduleConfig[d.key] = out[d.key];
+        });
+        out.formulas = {};
+        MODULE_FORMULA_DEFS.forEach(d => {
+            const text = String(moduleConfig.formulas && moduleConfig.formulas[d.key] !== undefined ? moduleConfig.formulas[d.key] : d.def).trim();
+            out.formulas[d.key] = text || d.def;
+            moduleConfig.formulas[d.key] = out.formulas[d.key];
+        });
+        GM.set(MODULE_CONFIG_KEY, out);
+    }
+    const MODULE_PARAM_BY_KEY = new Map(MODULE_PARAM_DEFS.map(d => [d.key, d]));
+    const MODULE_FORMULA_BY_KEY = new Map(MODULE_FORMULA_DEFS.map(d => [d.key, d]));
+    const FORMULA_FN_CACHE = new Map();
+    const FORMULA_CACHE_LIMIT = 96;
+    function getModuleParam(key) {
+        const def = MODULE_PARAM_BY_KEY.get(key);
+        const v = Number(moduleConfig[key]);
+        if (!Number.isFinite(v)) return def ? def.def : 0;
+        return def ? Math.min(def.max, Math.max(def.min, v)) : v;
+    }
+    function getModuleFormula(key) {
+        const def = MODULE_FORMULA_BY_KEY.get(key);
+        const text = moduleConfig.formulas && moduleConfig.formulas[key];
+        return typeof text === 'string' && text.trim() ? text.trim() : (def ? def.def : '');
+    }
+    function evalModuleFormula(expression, vars, fallback) {
+        try {
+            const code = String(expression || '').trim();
+            if (!code || code.length > 800) return fallback;
+            const names = Object.keys(vars);
+            const cacheKey = names.join('\u0001') + '\u0002' + code;
+            let fn = FORMULA_FN_CACHE.get(cacheKey);
+            const cached = FORMULA_FN_CACHE.has(cacheKey);
+            if (!cached) {
+                fn = null;
+                if (!/[^0-9A-Za-z_+\-*/%().,<>=!?&|: \t\r\n]/.test(code) &&
+                    !/\b(?:constructor|prototype|__proto__|window|document|globalThis|self|top|parent|fetch|eval|Function|import|require|process|localStorage|GM_)\b/i.test(code)) {
+                    fn = new Function(...names, '"use strict"; return (' + code + ');');
+                }
+                if (FORMULA_FN_CACHE.size >= FORMULA_CACHE_LIMIT) {
+                    const firstKey = FORMULA_FN_CACHE.keys().next().value;
+                    if (firstKey !== undefined) FORMULA_FN_CACHE.delete(firstKey);
+                }
+                FORMULA_FN_CACHE.set(cacheKey, fn);
+            }
+            if (typeof fn !== 'function') return fallback;
+            const value = Number(fn(...names.map(k => vars[k])));
+            return Number.isFinite(value) ? value : fallback;
+        } catch (e) {
+            return fallback;
+        }
+    }
+    function moduleSettingOn(key) {
+        return moduleSettings[key] !== false;
+    }
 
     let syncApplying = false;
     let syncReady = false;
 
     const GM_FALLBACK_PREFIX = 'mp_gm_fallback:';
-    const GM_DATA_REV = { history: 0, occupied: 0 };
+    const GM_DATA_REV = { history: 0, occupied: 0, cash: 0, packages: 0 };
     function bumpGmDataRev(key) {
         if (key === 'mp_item_history') GM_DATA_REV.history++;
         else if (key === 'mp_occupied_cells') GM_DATA_REV.occupied++;
+        else if (key === 'mp_cash_transactions' || key === 'mp_cash_adjustments' || key === 'mp_cash_encashments' || key === 'mp_cash_state') GM_DATA_REV.cash++;
+        else if (key === 'mp_packages') GM_DATA_REV.packages++;
     }
     const GM = {
         get(key, def) {
@@ -862,6 +1172,7 @@
     function saveModuleSettings() {
         GM.set('mp_module_settings', moduleSettings);
     }
+    moduleConfig = loadModuleConfig();
 
     function escHtml(s) {
         return String(s == null ? '' : s)
@@ -968,7 +1279,7 @@
         if (!isItemIssued(item)) return false;
         const ts = getAcceptedTs(item);
         if (ts == null) return false;
-        return ts <= (now || Date.now()) - ARCHIVE_AFTER_DAYS * 86400000;
+        return ts <= (now || Date.now()) - getModuleParam('archiveDays') * 86400000;
     }
 
     function detectMarketplace(text) {
@@ -1739,6 +2050,9 @@
             /* ================= Сетка ячеек ================= */
             #mp-cells-backdrop { position: fixed; inset: 0; background: rgba(23, 31, 46, .45); z-index: 10049; display: none; }
             #mp-cells-modal { width: 720px; }
+            .mp-cells-quick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0 0 12px 0; }
+            .mp-cells-quick input[type="text"] { flex: 1 1 200px; min-width: 150px; padding: 10px 12px; font-size: 13.5px; }
+            .mp-cells-quick .mp-tools-btn { min-height: 38px; }
             #mp-cells-modal .mp-grid-section {
                 margin-bottom: 12px; padding: 11px 12px; border-radius: 11px;
                 border: 1px solid var(--mpc-line); background: var(--mpc-surface);
@@ -1789,6 +2103,69 @@
                 box-shadow: var(--mpc-shadow-3); backdrop-filter: blur(6px);
             }
             #mp-manager-btn:hover { opacity: 1; box-shadow: var(--mpc-shadow-2); }
+            .mp-mgr-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+            .mp-mgr-tab {
+                border: 1px solid var(--mpc-line-2); background: var(--mpc-surface-2); color: var(--mpc-ink-2);
+                border-radius: 9px; padding: 8px 12px; font-weight: 700; cursor: pointer; font-size: 12.5px;
+            }
+            .mp-mgr-tab.active { background: var(--mpc-primary); border-color: var(--mpc-primary); color: #fff; }
+            .mp-mgr-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+            .mp-mgr-toolbar .mp-tools-btn { min-height: 36px; padding: 7px 11px; font-size: 11.5px; }
+            .mp-mgr-search { flex: 1 1 220px; min-width: 160px; }
+            .mp-mgr-card {
+                border: 1px solid var(--mpc-line); border-radius: 12px; background: var(--mpc-surface);
+                margin-bottom: 10px; overflow: hidden;
+            }
+            .mp-mgr-card > summary {
+                display: flex; align-items: center; gap: 10px; padding: 11px 12px;
+                cursor: pointer; list-style: none; color: var(--mpc-ink);
+            }
+            .mp-mgr-card > summary::-webkit-details-marker { display: none; }
+            .mp-mgr-card > summary::after { content: '▾'; margin-left: auto; color: var(--mpc-ink-3); }
+            .mp-mgr-card[open] > summary::after { content: '▴'; }
+            .mp-mgr-card > summary:hover { background: var(--mpc-surface-2); }
+            .mp-mgr-ico { font-size: 19px; flex: 0 0 26px; text-align: center; }
+            .mp-mgr-sum-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+            .mp-mgr-sum-main b { font-size: 13.5px; color: var(--mpc-ink); }
+            .mp-mgr-sum-main small { font-size: 11px; color: var(--mpc-ink-2); line-height: 1.35; }
+            .mp-mgr-master {
+                display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+                font-size: 11.5px; font-weight: 700; color: var(--mpc-primary-2); cursor: pointer;
+            }
+            .mp-mgr-master input { width: 18px; height: 18px; accent-color: var(--mpc-primary); }
+            .mp-mgr-card-body { border-top: 1px solid var(--mpc-line); padding: 8px 12px 12px; background: var(--mpc-surface-2); }
+            .mp-mgr-setting-row, .mp-mgr-param-row {
+                display: flex; align-items: center; justify-content: space-between; gap: 12px;
+                padding: 8px 0; border-bottom: 1px dashed var(--mpc-line); font-size: 12.5px; color: var(--mpc-ink);
+            }
+            .mp-mgr-setting-row:last-child, .mp-mgr-param-row:last-child { border-bottom: none; }
+            .mp-mgr-setting-row span { line-height: 1.4; }
+            .mp-mgr-setting-row input[type="checkbox"] { width: 19px; height: 19px; accent-color: var(--mpc-primary); flex: 0 0 19px; }
+            .mp-mgr-param-row small { display: block; color: var(--mpc-ink-3); font-size: 10.5px; margin-top: 2px; }
+            .mp-mgr-param-input-wrap { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+            .mp-mgr-param-input-wrap input { width: 105px !important; padding: 6px 8px !important; text-align: right; }
+            .mp-mgr-param-input-wrap em { font-style: normal; font-size: 10.5px; color: var(--mpc-ink-3); min-width: 34px; }
+            .mp-mgr-subtitle { margin: 12px 0 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--mpc-ink-3); font-weight: 700; }
+            .mp-mgr-goto-formulas { margin-top: 10px; }
+            .mp-mgr-formula-card {
+                border: 1px solid var(--mpc-line); border-radius: 12px; background: var(--mpc-surface);
+                padding: 11px 12px; margin-bottom: 10px;
+            }
+            .mp-mgr-formula-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+            .mp-mgr-formula-head b { font-size: 13px; color: var(--mpc-ink); }
+            .mp-mgr-formula-reset { background: var(--mpc-surface-3); color: var(--mpc-ink-2); border: 1px solid var(--mpc-line); border-radius: 7px; padding: 5px 8px; font-size: 10.5px; font-weight: 650; cursor: pointer; }
+            .mp-mgr-formula-vars { margin: 5px 0 7px; font-size: 11px; color: var(--mpc-ink-2); line-height: 1.4; }
+            .mp-modal .mp-mgr-formula-input {
+                width: 100%; box-sizing: border-box; min-height: 66px; resize: vertical;
+                font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                color: var(--mpc-ink); background: var(--mpc-surface-2); border: 1px solid var(--mpc-line-2);
+                border-radius: 8px; padding: 8px 10px; outline: none;
+            }
+            .mp-modal .mp-mgr-formula-input:focus { border-color: var(--mpc-primary); box-shadow: 0 0 0 3px rgba(91,91,214,.10); }
+            .mp-mgr-formula-note { margin-top: 5px; font-size: 10.5px; color: var(--mpc-ink-3); line-height: 1.4; }
+            .mp-mgr-save-bar { position: sticky; bottom: -22px; margin: 14px -22px -22px; padding: 12px 22px; background: var(--mpc-surface); border-top: 1px solid var(--mpc-line); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; z-index: 2; }
+            .mp-mgr-save-bar .mp-tools-btn { flex: 1 1 220px; min-height: 42px; font-size: 13.5px; }
+            .mp-mgr-service-note { font-size: 11.5px; color: var(--mpc-ink-2); line-height: 1.45; margin: 0 0 8px; }
             .mp-manager-row {
                 display: flex; justify-content: space-between; align-items: center;
                 margin-bottom: 10px; font-size: 13px; padding-bottom: 9px; border-bottom: 1px solid var(--mpc-line);
@@ -2030,6 +2407,8 @@
             }
             #content ul.list > li.mp-issue-row:hover,
             #content ul.list > li.mp-inv-row:hover { border-color: var(--mpc-primary-line); box-shadow: var(--mpc-shadow-3); }
+            .mp-issue-row .mp-issue-phone { margin-top: 2px; }
+            .mp-issue-row .mp-issue-phone span { font-weight: 700; color: var(--mpc-ink); }
             .mp-issue-cell {
                 display: inline-block; margin: 0 8px 6px 0; padding: 3px 9px;
                 border-radius: 999px; font-size: 10.5px; font-weight: 700;
@@ -2048,6 +2427,18 @@
             .mp-issue-cell-big.none { color: var(--mpc-ink-3); }
             .mp-issue-cell-big.none span { color: var(--mpc-ink-3); }
             .mp-issue-cell-big.mp-assignable { pointer-events: auto; }
+            .mp-issue-cell-big.mp-cell-edit {
+                pointer-events: auto; cursor: pointer; padding: 7px 5px; border-radius: 12px;
+                border: 1px dashed transparent; background: transparent;
+                transition: background .15s, border-color .15s, box-shadow .15s;
+            }
+            .mp-issue-cell-big.mp-cell-edit:hover,
+            .mp-issue-cell-big.mp-cell-edit:focus-visible {
+                background: var(--mpc-primary-soft); border-color: var(--mpc-primary-line);
+                box-shadow: var(--mpc-shadow-3); outline: none;
+            }
+            .mp-issue-cell-big.mp-cell-edit span { color: var(--mpc-primary-2); line-height: 1.25; }
+            .mp-issue-cell-big.mp-cell-edit span em { font-style: normal; opacity: .78; }
             .mp-issue-assign-btn {
                 display: inline-flex; align-items: center; justify-content: center;
                 padding: 10px 12px; border: 1px solid var(--mpc-primary-line); border-radius: 10px;
@@ -3466,6 +3857,7 @@
     let cellsModal = null;
     let cellsBackdrop = null;
     let cellsPickHandler = null;
+    let cellsModalOptions = {};
 
     function ensureCellsModal() {
         ensureStyles();
@@ -3543,18 +3935,39 @@
         return max;
     }
 
-    function openCellsModal(onPick, activeCell) {
+    function openCellsModal(onPick, activeCell, options) {
         ensureCellsModal();
         cellsPickHandler = typeof onPick === 'function' ? onPick : null;
+        cellsModalOptions = (options && typeof options === 'object') ? options : {};
         renderCellsModal(activeCell);
         showScriptModal('mp-cells-modal');
         cellsBackdrop.style.display = 'block';
+        if (cellsModalOptions.focusQuick && !IS_MOBILE_DEVICE) {
+            setTimeout(() => {
+                const input = cellsModal && cellsModal.querySelector('#mp-cells-quick-input');
+                if (input && cellsModal.style.display === 'block') {
+                    try { input.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+                }
+            }, 40);
+        }
     }
 
     function closeCellsModal() {
         if (cellsModal) cellsModal.style.display = 'none';
         if (cellsBackdrop) cellsBackdrop.style.display = 'none';
         cellsPickHandler = null;
+        const focusId = cellsModalOptions && cellsModalOptions.returnFocusId;
+        cellsModalOptions = {};
+        if (focusId) {
+            setTimeout(() => {
+                const el = document.getElementById(focusId);
+                if (!el) return;
+                const active = document.activeElement;
+                if (!active || active === document.body || active === document.documentElement) {
+                    try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { /* ignore */ } }
+                }
+            }, 0);
+        }
     }
 
     function renderCellsModal(activeCell) {
@@ -3564,9 +3977,17 @@
             if (CELL_GROUPS[idx]) scrollPositions[CELL_GROUPS[idx].id] = cont.scrollTop;
         });
 
+        const opts = cellsModalOptions || {};
+        const modalTitle = opts.title || '🗂 Выбор ячейки';
+        const modalHint = opts.hint || 'Нажмите на нужную ячейку — она станет активной. Занятые подсвечены красным, число внутри — сколько мест сейчас хранится. Доступны обычные, габаритные, составные «обычная + габарит» и крупногабаритные ячейки.';
         let html = `<button type="button" class="mp-modal-close" id="mp-cells-close">✖ Закрыть</button>
-            <h2>🗂 Выбор ячейки</h2>
-            <p style="color:var(--mpc-ink-2);margin:0 0 12px 0;">Нажмите на нужную ячейку — она станет активной. Занятые подсвечены красным, число внутри — сколько мест сейчас хранится. Доступны обычные, габаритные, составные «обычная + габарит» и крупногабаритные ячейки.</p>`;
+            <h2>${escHtml(modalTitle)}</h2>
+            <p style="color:var(--mpc-ink-2);margin:0 0 12px 0;">${escHtml(modalHint)}</p>
+            <div class="mp-cells-quick">
+                <input type="text" id="mp-cells-quick-input" placeholder="Быстрый ввод номера: 5, 5г, 5+г, 5кг" autocomplete="off">
+                <button type="button" class="mp-tools-btn" id="mp-cells-quick-ok">Выбрать</button>
+                ${opts.allowClear ? '<button type="button" class="mp-tools-btn gray" id="mp-cells-clear">Снять ячейку</button>' : ''}
+            </div>`;
         const occupiedSnapshot = getOccupiedCells();
         const historySnapshot = getHistoryCellCounts();
         const combinedCount = getCombinedCellModalCount();
@@ -3601,6 +4022,46 @@
         cellsModal.innerHTML = html;
 
         cellsModal.querySelector('#mp-cells-close').onclick = closeCellsModal;
+
+        const quickInput = cellsModal.querySelector('#mp-cells-quick-input');
+        const applyQuickCell = () => {
+            if (!quickInput) return;
+            const raw = String(quickInput.value || '').trim();
+            if (!raw) {
+                try { quickInput.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+                return;
+            }
+            const chosen = normalizeCellName(raw);
+            if (!/^\d+(?:кг|г|\+г)?$/i.test(chosen)) {
+                showNotification('Введите ячейку: например 5, 5г, 5+г или 5кг', 'warn');
+                try { quickInput.focus({ preventScroll: true }); quickInput.select(); } catch (e) { /* ignore */ }
+                return;
+            }
+            const handler = cellsPickHandler;
+            closeCellsModal();
+            if (handler) handler(chosen);
+        };
+        const quickOk = cellsModal.querySelector('#mp-cells-quick-ok');
+        if (quickOk) quickOk.onclick = applyQuickCell;
+        if (quickInput) {
+            quickInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyQuickCell();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeCellsModal();
+                }
+            });
+        }
+        const clearBtn = cellsModal.querySelector('#mp-cells-clear');
+        if (clearBtn) {
+            clearBtn.onclick = () => {
+                const handler = cellsPickHandler;
+                closeCellsModal();
+                if (handler) handler('');
+            };
+        }
 
         cellsModal.querySelectorAll('[data-grid-minus]').forEach(btn => {
             btn.onclick = () => {
@@ -3651,9 +4112,50 @@
         return s;
     }
 
+    // innerText пуст, пока строка скрыта (например, во время загрузочного экрана
+    // с visibility: hidden). В этом случае собираем строки по блочным элементам,
+    // чтобы данные заказа (номер, получатель, телефон и т.д.) не терялись.
+    function getItemTextForLines(li) {
+        if (!li) return '';
+        const visibleText = typeof li.innerText === 'string' ? li.innerText : '';
+        if (visibleText && visibleText.trim()) return visibleText;
+        const parts = [];
+        const pushBreak = () => {
+            if (parts.length && parts[parts.length - 1] !== '\n') parts.push('\n');
+        };
+        const walk = (node) => {
+            if (node.nodeType === 3) {
+                parts.push(node.nodeValue || '');
+                return;
+            }
+            if (node.nodeType !== 1) return;
+            const el = node;
+            if (el.classList && (
+                el.classList.contains('buttons') ||
+                el.classList.contains('image') ||
+                el.classList.contains('mp-issue-cell-big') ||
+                el.classList.contains('mp-issue-group')
+            )) return;
+            if (el.tagName === 'BR') {
+                parts.push('\n');
+                return;
+            }
+            const isBlock = /^(DIV|P|LI|UL|TR|H[1-6])$/.test(el.tagName);
+            if (isBlock) pushBreak();
+            let child = el.firstChild;
+            while (child) {
+                walk(child);
+                child = child.nextSibling;
+            }
+            if (isBlock) pushBreak();
+        };
+        walk(li);
+        return parts.join('');
+    }
+
     function parseItemLines(li) {
-        const raw = String(li && li.innerText ? li.innerText : '')
-            .split('\n')
+        const raw = String(getItemTextForLines(li))
+            .split(/\r?\n/)
             .map(cleanLine)
             .filter(Boolean);
 
@@ -4021,9 +4523,15 @@
     const PAY_LABELS = { cash: 'Наличные', card: 'Карта', qr: 'QR-код' };
     let packPayMethod = 'cash';
 
+    let packagesStateCache = { rev: -1, value: null };
     function getPackagesState() {
+        if (packagesStateCache.rev === GM_DATA_REV.packages && packagesStateCache.value) {
+            return Object.assign({ stock: 0, price: 10, sold: 0 }, packagesStateCache.value);
+        }
         const s = GM.get('mp_packages', null);
-        return Object.assign({ stock: 0, price: 10, sold: 0 }, s || {});
+        const normalized = Object.assign({ stock: 0, price: 10, sold: 0 }, s || {});
+        packagesStateCache = { rev: GM_DATA_REV.packages, value: normalized };
+        return Object.assign({}, normalized);
     }
 
     function savePackagesState(s) {
@@ -4089,7 +4597,7 @@
     // ============================================================
 
     const BACKUP_KNOWN_KEYS = [
-        'mp_module_settings', 'mp_grid_state', 'mp_occupied_cells', 'mp_item_history',
+        'mp_module_settings', 'mp_module_config', 'mp_grid_state', 'mp_occupied_cells', 'mp_item_history',
         'mp_cash_transactions', 'mp_cash_adjustments', 'mp_cash_encashments', 'mp_cash_state',
         'mp_packages', 'mp_packages_log', 'mp_ui_prefs'
     ];
@@ -4125,6 +4633,7 @@
     }
 
     function downloadBackupFile() {
+        if (!moduleSettingOn('tools') || !moduleSettingOn('toolBackup')) return;
         const backup = collectBackupData();
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
@@ -4192,9 +4701,9 @@
     const SYNC_DATA_KEYS = [
         'mp_item_history', 'mp_occupied_cells', 'mp_grid_state',
         'mp_cash_transactions', 'mp_cash_adjustments', 'mp_cash_encashments', 'mp_cash_state',
-        'mp_packages', 'mp_packages_log', 'mp_module_settings'
+        'mp_packages', 'mp_packages_log', 'mp_module_settings', 'mp_module_config'
     ];
-    const SYNC_SETTING_KEYS = ['mp_grid_state', 'mp_module_settings'];
+    const SYNC_SETTING_KEYS = ['mp_grid_state', 'mp_module_settings', 'mp_module_config'];
 
     let syncPushTimer = null;
     let syncPollTimer = null;
@@ -4674,6 +5183,7 @@
     }
 
     function initYandexSync() {
+        if (!moduleSettingOn('yandexSync')) return;
         if (syncReady) return;
         syncReady = true;
         updateYandexSyncStatusUi();
@@ -4685,7 +5195,7 @@
                 if (document.hidden) return;
                 if (!isYandexSyncEnabled() || !getYandexSyncToken()) return;
                 syncNow({ reason: 'poll' });
-            }, 60000);
+            }, getModuleParam('syncPollMs'));
         }
         window.addEventListener('focus', () => {
             if (document.hidden || !isYandexSyncEnabled() || !getYandexSyncToken()) return;
@@ -4905,6 +5415,7 @@
     }
 
     function playAcceptSound() {
+        if (!moduleSettingOn('acceptSound')) return;
         try {
             const Ctor = getAcceptAudioCtor();
             if (!Ctor) return;
@@ -5559,6 +6070,7 @@
     }
 
     function advancePinnedAcceptCellAfterAccept(acceptedCell) {
+        if (!moduleSettingOn('acceptAutoAdvance')) return;
         if (!hasPinnedAcceptOverride() || acceptMode !== 'shipment') return;
         const current = normalizeCellName(acceptedCell) || normalizeCellName(activeAcceptCell);
         if (!current) return;
@@ -5687,6 +6199,7 @@
     }
 
     function speakAcceptCell(cell) {
+        if (!moduleSettingOn('voiceCellAnnounce')) return Promise.resolve(false);
         const label = speechCellLabel(cell);
         return new Promise(resolve => {
             try {
@@ -5700,9 +6213,9 @@
                 }
                 const u = new Utterance(label);
                 u.lang = 'ru-RU';
-                u.rate = 1.08;
-                u.pitch = 1;
-                u.volume = 1;
+                u.rate = getModuleParam('speechRate');
+                u.pitch = getModuleParam('speechPitch');
+                u.volume = getModuleParam('speechVolume');
                 let done = false;
                 let fallback = null;
                 const finish = ok => {
@@ -5733,10 +6246,11 @@
                 const times = input.__mpScanTimes || [];
                 const val = String(input.value || '').trim();
                 let scanned = false;
-                if (times.length >= 4 && val.length >= 4) {
+                const minChars = getModuleParam('scanMinChars');
+                if (times.length >= minChars && val.length >= minChars) {
                     const span = times[times.length - 1] - times[0];
-                    const avg = times.length > 1 ? span / (times.length - 1) : 9999;
-                    scanned = span <= 1000 && avg <= 55;
+                    const avg = times.length > 1 ? span / (times.length - 1) : 99999;
+                    scanned = span <= getModuleParam('scanMaxSpanMs') && avg <= getModuleParam('scanMaxAvgMs');
                 }
                 input.__mpScanInfo = { scanned, query: val, chars: times.length, span: times.length > 1 ? times[times.length - 1] - times[0] : 0 };
                 input.__mpScanTimes = [];
@@ -5784,6 +6298,7 @@
         const complete = boxes.length > 0 && boxes.every(b => b.checked);
         if (cell === previousCell) speakAcceptCell(cell);
         if (!complete || !cell) return;
+        if (!moduleSettingOn('scannerAutoAccept')) return;
         autoAcceptInFlight = true;
         showNotification(`✅ Заказ отсканирован полностью — принимаем в ячейку ${cell}`, 'ok');
         if (!row.isConnected || !activeAcceptCell) {
@@ -5796,7 +6311,7 @@
         scannerAcceptResetTimer = setTimeout(() => {
             autoAcceptInFlight = false;
             scannerAcceptResetTimer = null;
-        }, 5000);
+        }, getModuleParam('scannerAcceptResetMs'));
     }
 
     function handleNativeScannedQuery(query) {
@@ -6065,8 +6580,9 @@
 
     function rowMatches(li, tokens) {
         if (!tokens.length) return true;
-        const text = normText(li.innerText);
-        const digits = digitsOnly(li.innerText);
+        const raw = li.innerText;
+        const text = normText(raw);
+        const digits = digitsOnly(raw);
         return tokens.every(tok => {
             if (text.indexOf(tok) !== -1) return true;
             const d = digitsOnly(tok);
@@ -6326,7 +6842,11 @@
 
         // Сайт при сканировании ставит галочку без события change —
         // поэтому список выбранных обновляем ещё и по таймеру.
-        setInterval(updateSelectedItemsList, 1000);
+        // Проверяем чаще (350 мс), но сам обработчик выходит сразу, если
+        // набор галочек не изменился, поэтому расход почти нулевой.
+        if (!window.__mpAcceptSelectedWatch) {
+            window.__mpAcceptSelectedWatch = setInterval(updateSelectedItemsList, 350);
+        }
 
         if (mode === 'storage' || mode === 'shipment') {
             const keepPinned = mode === 'shipment' && hasPinnedAcceptOverride() && activeAcceptCell;
@@ -6448,7 +6968,10 @@
 
         const content = document.getElementById('content');
         if (content && !content.__mpObserver) {
-            content.__mpObserver = new MutationObserver(() => {
+            let pending = false;
+            const runRefresh = () => {
+                pending = false;
+                if (acceptMode === null) return;
                 if (!document.getElementById('mp-list-toolbar')) {
                     ensureListToolbar(mode);
                 } else {
@@ -6460,6 +6983,13 @@
                 syncActiveCellFromNative();
                 hideNativeAcceptanceSearch();
                 updateListCounter();
+            };
+            content.__mpObserver = new MutationObserver(() => {
+                // Сайт и сканер часто меняют DOM пачками — объединяем изменения
+                // в один отложенный пересчёт, чтобы не перерисовывать список на каждый узел.
+                if (pending) return;
+                pending = true;
+                setTimeout(runRefresh, 60);
             });
             content.__mpObserver.observe(content, { childList: true, subtree: true });
         }
@@ -6475,7 +7005,7 @@
 
             // Сайт принимает только все места заказа — отмечаем их разом
             const row = cb.closest('li');
-            if (row) {
+            if (moduleSettingOn('autoSelectAllPlaces') && row) {
                 row.querySelectorAll('input[name^="parcels"], input[name^="packages"]').forEach(other => {
                     if (!other.checked && !other.disabled) other.checked = true;
                 });
@@ -6596,9 +7126,26 @@
         if (!document.getElementById('mp-order-panel') && !document.getElementById('mp-cart-ui')) {
             return content.textContent || '';
         }
-        const clone = content.cloneNode(true);
-        clone.querySelectorAll('#mp-order-panel, #mp-cart-ui, #mp-ny-banner, .mp-toast, #mp-today-stats').forEach(el => el.remove());
-        return clone.textContent || '';
+        // Раньше здесь клонировался весь #content, а вызывалось это каждые 2 секунды.
+        // Собираем текст без клонирования: берём только текстовые узлы и пропускаем
+        // интерфейс расширения и служебные блоки.
+        const skipSelector = '#mp-order-panel, #mp-cart-ui, #mp-ny-banner, .mp-toast, #mp-today-stats, #mp-list-toolbar, #mp-issue-toolbar, #mp-inv-toolbar, .mp-ny-scene, #mp-ny-snow';
+        let out = '';
+        const skip = typeof content.closest === 'function';
+        const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+                const parent = node.parentElement;
+                if (!parent) return NodeFilter.FILTER_REJECT;
+                if (skip && parent.closest(skipSelector)) return NodeFilter.FILTER_REJECT;
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+        let node;
+        while ((node = walker.nextNode())) {
+            const text = node.nodeValue;
+            if (text && text.trim()) out += text + '\n';
+        }
+        return out;
     }
 
     function getOrderMarketplace() {
@@ -6643,13 +7190,49 @@
         return m ? toNumber(m[1]) : 0;
     }
 
+    function formatModulePercent(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return String(value);
+        return String(Math.round(n * 100) / 100).replace('.', ',');
+    }
+
+    function calcEmployeeAmountFor(baseSum, kgValue) {
+        const base = Math.max(0, Number(baseSum) || 0);
+        const kg = Math.max(0, Number(kgValue) || 0);
+        const kgPrice = getModuleParam('kgPricePerKg');
+        const fallback = kg > 0
+            ? Math.min(base, Math.round(kg * kgPrice * 100) / 100 + Math.ceil(Math.max(0, base - Math.round(kg * kgPrice * 100) / 100) / 2))
+            : Math.ceil(base / 2);
+        const value = evalModuleFormula(getModuleFormula('employeeAmount'), { base, kg, kgPrice, Math }, fallback);
+        return Math.max(0, value);
+    }
+
     function calcEmployeeAmount(baseSum) {
-        const base = Number(baseSum) || 0;
-        const kg = getKgWeight();
-        if (!kg) return Math.ceil(base / 2);
-        const weightCost = Math.round(kg * KG_PRICE_PER_KG * 100) / 100;
-        const delivery = Math.max(0, base - weightCost);
-        return Math.min(base, weightCost + Math.ceil(delivery / 2));
+        return calcEmployeeAmountFor(baseSum, getKgWeight());
+    }
+
+    function calcStandardRefusalTaken(baseSum, refusedSum) {
+        const base = Math.max(0, Number(baseSum) || 0);
+        const refused = Math.max(0, Number(refusedSum) || 0);
+        const stdRate = getModuleParam('refusalStdRate');
+        const fallback = Math.max(0, Math.round(base - refused * stdRate));
+        return Math.max(0, evalModuleFormula(getModuleFormula('refusalStd'), { base, refusedSum: refused, stdRate, Math }, fallback));
+    }
+
+    function calcEmployeeRefusalTaken(employeeSum, refusedSum) {
+        const employee = Math.max(0, Number(employeeSum) || 0);
+        const refused = Math.max(0, Number(refusedSum) || 0);
+        const empRate = getModuleParam('refusalEmpRate');
+        const fallback = Math.max(0, Math.round(employee - refused * empRate));
+        return Math.max(0, evalModuleFormula(getModuleFormula('refusalEmp'), { employeeSum: employee, refusedSum: refused, empRate, Math }, fallback));
+    }
+
+    function calcYandexTaken(totalSum, isEmployee) {
+        const total = Math.max(0, Number(totalSum) || 0);
+        const employee = !!isEmployee;
+        const percent = getModuleParam(employee ? 'yandexEmployeePercent' : 'yandexClientPercent');
+        const fallback = Math.round(total * percent / 100);
+        return Math.max(0, evalModuleFormula(getModuleFormula('yandexTaken'), { total, percent, isEmployee: employee ? 1 : 0, Math }, fallback));
     }
 
     function getBaseSum() {
@@ -6664,17 +7247,33 @@
 
     function getWb5RefusalError(baseSum, marketplace) {
         if (marketplace !== 'ВБ') return 'Модуль «Отказ 5% ВБ» доступен только для заказов Wildberries.';
-        if ((Number(baseSum) || 0) < 250) return 'Стоимость заказа до отказа должна быть не меньше 250 ₽.';
+        const minSum = getModuleParam('wb5MinSum');
+        if ((Number(baseSum) || 0) < minSum) return `Стоимость заказа до отказа должна быть не меньше ${formatMoneyInput(minSum)} ₽.`;
         return '';
     }
 
     function calcWb5Refusal(baseSum, refusedSum, isEmployee) {
         const A = Number(baseSum) || 0;
         const B = Number(refusedSum) || 0;
-        const C = Math.round((A * 20 - B) * 100) / 100;
-        const D = Math.ceil((C >= 5000 ? C / 20 : C / 10) - 1e-9);
-        const E = Math.ceil(D / 2);
-        return { A, B, C, D, E, taken: isEmployee ? E : D };
+        const mult = getModuleParam('wb5Multiplier');
+        const baseFormulaFallback = Math.round((A * mult - B) * 100) / 100;
+        const C = evalModuleFormula(getModuleFormula('wb5Base'), {
+            A, B, wb5Multiplier: mult, Math
+        }, baseFormulaFallback);
+        const threshold = getModuleParam('wb5Threshold');
+        const highDivisor = getModuleParam('wb5HighDivisor');
+        const lowDivisor = getModuleParam('wb5LowDivisor');
+        const employeeDivisor = getModuleParam('wb5EmployeeDivisor');
+        const rawDivisor = C >= threshold ? highDivisor : lowDivisor;
+        const D = Math.ceil(rawDivisor > 0 ? (C / rawDivisor) - 1e-9 : 0);
+        const E = Math.ceil(employeeDivisor > 0 ? D / employeeDivisor : D);
+        const fallbackTaken = isEmployee ? E : D;
+        const taken = Math.max(0, evalModuleFormula(getModuleFormula('wb5Taken'), {
+            C, isEmployee: isEmployee ? 1 : 0,
+            wb5Threshold: threshold, wb5HighDivisor: highDivisor,
+            wb5LowDivisor: lowDivisor, wb5EmployeeDivisor: employeeDivisor, Math
+        }, fallbackTaken));
+        return { A, B, C, D, E, taken };
     }
 
     function buildWb5RefusalComment({ nz, kf, count, mp, baseSum, refusedSum, isEmployee }) {
@@ -6804,6 +7403,9 @@
     }
 
     function updateOrderCellBanner() {
+        const banner = document.getElementById('mp-op-cell-banner');
+        if (banner) banner.classList.toggle('mp-hidden', !moduleSettingOn('issuanceCellBanner'));
+        if (!moduleSettingOn('issuanceCellBanner')) return;
         const card = document.getElementById('mp-op-cell-big');
         const caption = document.getElementById('mp-op-cell-caption');
         if (!card) return;
@@ -7039,11 +7641,11 @@
             if (kf <= count) {
                 comment = `${nz} товаров ${mp} выдано 0 из ${kf}, взято 0р, полный отказ на месте`;
             } else if (!isEmployeeType) {
-                const taken = Math.max(0, Math.round(base - sumValues * 0.10));
+                const taken = calcStandardRefusalTaken(base, sumValues);
                 comment = `${nz} товаров ${mp} выдано ${kv} из ${kf}, взято ${taken}р, частичный отказ на месте`;
             } else {
                 const sumSot = calcEmployeeAmount(base);
-                const taken = Math.max(0, Math.round(sumSot - sumValues * 0.05));
+                const taken = calcEmployeeRefusalTaken(sumSot, sumValues);
                 comment = `${nz} товаров ${mp} выдано ${kv} из ${kf}, взято ${taken}р, частичный отказ на месте (сотрудник)`;
             }
 
@@ -7203,19 +7805,18 @@
         }
 
         function finalize(role) {
-            const percent = role === 'employee' ? 5 : 10;
             const { sum, filled } = getInputData();
             const { nz, kf } = getHeaderData();
             let comment = '';
 
             if (pendingAction === 'issue') {
-                const taken = Math.round(sum * percent / 100);
+                const taken = calcYandexTaken(sum, role === 'employee');
                 comment = `${nz} товаров ЯМ выдано, взято ${taken}р`;
             } else if (pendingAction === 'refusal') {
                 if (filled === 0) {
                     comment = `${nz} товаров ЯМ выдано 0 из ${kf}, взято 0р, полный отказ на месте`;
                 } else {
-                    const taken = Math.round(sum * percent / 100);
+                    const taken = calcYandexTaken(sum, role === 'employee');
                     comment = `${nz} товаров ЯМ выдано ${filled} из ${kf}, взято ${taken}р, частичный отказ на месте`;
                 }
             }
@@ -7315,9 +7916,9 @@
             result.textContent = 'Сдача: ' + cashMoney(change) + ' ₽';
             result.classList.add('ok');
 
-            // Если сдача не кратна 50 ₽ — подсказываем, сколько попросить
+                // Если сдача не кратна шагу — подсказываем, сколько попросить
             // у клиента, чтобы сдача стала ровной (83 ₽ → просим 17 ₽ → 100 ₽).
-            const step = 50;
+            const step = getModuleParam('changeRoundStep');
             const mod = ((change % step) + step) % step;
             const modRounded = Math.round(mod * 100) / 100;
             if (change > 0 && modRounded > 0.009) {
@@ -8045,6 +8646,13 @@
         const showIssuance = moduleSettings.issuance;
         const showTemplates = moduleSettings.autocalc;
         const showCash = moduleSettings.cash;
+        const showPackages = showCash && moduleSettingOn('cashPackages') && moduleSettingOn('tools') && moduleSettingOn('toolPackages');
+        const showChangeCalc = showCash && moduleSettingOn('cashChangeCalc');
+        const showTplEmployee = showTemplates && moduleSettingOn('templateEmployee');
+        const showTplFlyer = showTemplates && moduleSettingOn('templateFlyer');
+        const showTplRefusal = showTemplates && moduleSettingOn('templateRefusal');
+        const showTplWb5 = showTemplates && moduleSettingOn('templateWb5');
+        const showTplYandex = showTemplates && moduleSettingOn('templateYandex');
 
         let bodyHtml = '';
 
@@ -8056,7 +8664,7 @@
             </div>`;
         }
 
-        if (showCash) {
+        if (showPackages) {
             bodyHtml += `<div class="mp-op-section mp-op-packages">
                 <div class="mp-op-section-title">📦 Пакеты (добавить к выдаче)</div>
                 <div class="mp-op-pack-info" id="mp-op-pack-info"></div>
@@ -8070,22 +8678,20 @@
             </div>`;
         }
 
-        if (showTemplates) {
+        const templateButtons = [];
+        if (showTplEmployee) templateButtons.push('<button type="button" class="mp-op-btn" data-type="employee">Сотрудник</button>');
+        if (showTplFlyer) templateButtons.push('<button type="button" class="mp-op-btn" data-type="flyer">Флаер</button>');
+        if (showTplRefusal) templateButtons.push('<button type="button" class="mp-op-btn danger" data-type="refusal">Отказ</button>');
+        if (showTplWb5) templateButtons.push('<button type="button" class="mp-op-btn wb5" data-type="wb5">Отказ 5% ВБ</button>');
+        if (showTplYandex) templateButtons.push('<button type="button" class="mp-op-btn yandex" data-type="yandex">🟡 ЯМ выдача</button>');
+        if (templateButtons.length) {
             bodyHtml += `<div class="mp-op-section mp-op-templates">
                 <div class="mp-op-section-title">📝 Способ расчёта / Комментарий</div>
-                <div class="mp-op-grid">
-                    ${showTemplates ? `
-                        <button type="button" class="mp-op-btn" data-type="employee">Сотрудник</button>
-                        <button type="button" class="mp-op-btn" data-type="flyer">Флаер</button>
-                        <button type="button" class="mp-op-btn danger" data-type="refusal">Отказ</button>
-                        <button type="button" class="mp-op-btn wb5" data-type="wb5">Отказ 5% ВБ</button>
-                        <button type="button" class="mp-op-btn yandex" data-type="yandex">🟡 ЯМ выдача</button>
-                    ` : ''}
-                </div>
+                <div class="mp-op-grid">${templateButtons.join('')}</div>
             </div>`;
         }
 
-        if (showTemplates) {
+        if (showTplRefusal) {
             bodyHtml += `<div class="mp-op-section mp-op-refusal mp-hidden" id="mp-op-refusal-section">
                 <div class="mp-op-section-title">
                     <span>❌ Позиции для отказа</span>
@@ -8102,9 +8708,11 @@
                     <button type="button" id="mp-op-refusal-employee">Посчитать (сотрудник)</button>
                 </div>
                 <div class="mp-op-hint">Это расчёт комментария и суммы: при необходимости уменьшите количество в таблице и нажмите «Провести».</div>
-            </div>
+            </div>`;
+        }
 
-            <div class="mp-op-section mp-op-refusal mp-op-wb5 mp-hidden" id="mp-op-wb5-section">
+        if (showTplWb5) {
+            bodyHtml += `<div class="mp-op-section mp-op-refusal mp-op-wb5 mp-hidden" id="mp-op-wb5-section">
                 <div class="mp-op-section-title">
                     <span>Отказ 5% ВБ</span>
                     <span class="mp-op-close-x" id="mp-op-wb5-close">✖</span>
@@ -8119,10 +8727,12 @@
                     <button type="button" id="mp-op-wb5-standard">Посчитать</button>
                     <button type="button" id="mp-op-wb5-employee">Посчитать (сотрудник)</button>
                 </div>
-                <div class="mp-op-hint">Только для Wildberries от 250 ₽. Введите суммы позиций на отказ.</div>
-            </div>
+                <div class="mp-op-hint">Только для Wildberries от ${escHtml(formatMoneyInput(getModuleParam('wb5MinSum')))} ₽. Введите суммы позиций на отказ.</div>
+            </div>`;
+        }
 
-            <div class="mp-op-section mp-op-yandex mp-hidden" id="mp-op-yandex-section">
+        if (showTplYandex) {
+            bodyHtml += `<div class="mp-op-section mp-op-yandex mp-hidden" id="mp-op-yandex-section">
                 <div class="mp-op-section-title">
                     <span>🛒 Яндекс Маркет — выкуп</span>
                     <span class="mp-op-close-x" id="mp-op-yandex-close">✖</span>
@@ -8138,8 +8748,8 @@
                     <button type="button" id="mp-op-yandex-refusal">❌ Отказ</button>
                 </div>
                 <div class="mp-op-yandex-choice" id="mp-op-yandex-choice">
-                    <button type="button" data-role="client">Клиент (10%)</button>
-                    <button type="button" data-role="employee">Сотрудник (5%)</button>
+                    <button type="button" data-role="client">Клиент (${escHtml(formatModulePercent(getModuleParam('yandexClientPercent')))}%)</button>
+                    <button type="button" data-role="employee">Сотрудник (${escHtml(formatModulePercent(getModuleParam('yandexEmployeePercent')))}%)</button>
                     <button type="button" data-role="cancel">Отмена</button>
                 </div>
             </div>`;
@@ -8157,7 +8767,7 @@
                         </div>
                         <div id="mp-op-cash-note"></div>
                     </div>
-                    <div class="mp-op-change-box">${buildChangeBoxHtml('Калькулятор сдачи')}</div>
+                    ${showChangeCalc ? `<div class="mp-op-change-box">${buildChangeBoxHtml('Калькулятор сдачи')}</div>` : ''}
                 </div>
             </div>`;
         }
@@ -8172,7 +8782,7 @@
                 </span>
             </div>
             <div id="mp-op-body">
-                <div id="mp-op-cell-banner" class="mp-op-cell-banner">
+                <div id="mp-op-cell-banner" class="mp-op-cell-banner${moduleSettingOn('issuanceCellBanner') ? '' : ' mp-hidden'}">
                     <div id="mp-op-cell-big" class="mp-cell-big-card none"><b>—</b><span>ячейка</span></div>
                     <div class="mp-op-cell-banner-text">
                         <b>Ячейка заказа</b>
@@ -8194,10 +8804,10 @@
                     <button type="button" class="mp-op-secondary" data-native="button-waybill">Накладная</button>
                 </div>
                 <button type="button" id="mp-op-execute-btn">✅ Провести</button>
-                <div id="mp-op-report-actions" class="mp-hidden">
+                ${moduleSettingOn('issuanceReportActions') ? `<div id="mp-op-report-actions" class="mp-hidden">
                     <button type="button" id="mp-op-shot-btn" class="mp-op-secondary">📸 Скриншот</button>
                     <button type="button" id="mp-op-text-btn" class="mp-op-secondary">📝 Текст</button>
-                </div>
+                </div>` : ''}
             </div>`;
 
         document.body.classList.add('mp-order-inline');
@@ -8247,12 +8857,12 @@
         updateOrderCellBanner();
         if (showIssuance) populateIssuanceSection();
         if (showTemplates) wireTemplateButtons();
-        if (showTemplates) wireRefusalPanel();
-        if (showTemplates) wireWb5RefusalPanel();
-        if (showTemplates) wireYandexPanel();
+        if (showTplRefusal) wireRefusalPanel();
+        if (showTplWb5) wireWb5RefusalPanel();
+        if (showTplYandex) wireYandexPanel();
         if (showCash) wireCashButtons();
-        if (showCash) wirePackagesSection();
-        if (showCash) {
+        if (showPackages) wirePackagesSection();
+        if (showChangeCalc) {
             const changeBox = orderPanel.querySelector('.mp-op-change-box .mp-change-box');
             wireChangeBox(changeBox, getSingleChangeDue);
         }
@@ -8308,7 +8918,7 @@
             const manager = document.createElement('div');
             manager.id = 'mp-manager-modal';
             manager.className = 'mp-modal';
-            manager.style.width = '560px';
+            manager.style.width = '920px';
             document.body.appendChild(manager);
         }
 
@@ -8366,7 +8976,7 @@
             boxCategory.appendChild(li);
         }
 
-        if (!document.getElementById('mp-box-cash-btn')) {
+        if (moduleSettingOn('cash') && !document.getElementById('mp-box-cash-btn')) {
             const li = document.createElement('li');
             li.id = 'mp-box-cash-btn';
             li.style.cssText = 'position:relative;line-height:45px;border-bottom:2px solid #fff;cursor:pointer;';
@@ -8389,15 +8999,68 @@
         };
     }
 
+    function buildModuleCardHtml(mod) {
+        const modParams = MODULE_PARAM_DEFS.filter(d => d.module === mod.id);
+        const settingsHtml = mod.settings.map(([key, label]) => `<label class="mp-mgr-setting-row">
+            <span>${escHtml(label)}</span>
+            <input type="checkbox" data-mod="${escHtml(key)}" ${moduleSettings[key] !== false ? 'checked' : ''} />
+        </label>`).join('');
+        let paramsHtml = '';
+        if (modParams.length) {
+            const paramRows = modParams.map(d => {
+                const rangeText = d.min >= 0 && d.max <= 1
+                    ? `${formatModulePercent(d.min * 100)}–${formatModulePercent(d.max * 100)}% (доля ${d.min}–${d.max})`
+                    : `${d.min}–${d.max}${d.unit ? ' ' + d.unit : ''}`;
+                return '<label class="mp-mgr-param-row">' +
+                    '<span><b>' + escHtml(d.label) + '</b><small>Допустимо: ' + escHtml(rangeText) + '</small></span>' +
+                    '<span class="mp-mgr-param-input-wrap">' +
+                        '<input type="number" class="mp-param-input" data-param="' + escHtml(d.key) + '" value="' + escHtml(String(getModuleParam(d.key))) + '" min="' + escHtml(String(d.min)) + '" max="' + escHtml(String(d.max)) + '" step="' + escHtml(String(d.step)) + '" />' +
+                        '<em>' + escHtml(d.unit || '') + '</em>' +
+                    '</span>' +
+                '</label>';
+            }).join('');
+            paramsHtml = '<div class="mp-mgr-subtitle">Параметры</div>' + paramRows;
+        }
+        const formulasLink = mod.id === 'autocalc'
+            ? '<button type="button" class="mp-tools-btn violet mp-mgr-goto-formulas" data-goto-formulas="1">ƒ Редактировать формулы расчёта</button>'
+            : '';
+        const emptyNote = !mod.settings.length && !modParams.length && !formulasLink
+            ? '<div class="mp-mgr-setting-row"><span class="mp-muted">Модуль работает как единое целое и не требует дополнительных параметров.</span></div>'
+            : '';
+        return `<details class="mp-mgr-card" id="mp-mod-${escHtml(mod.id)}" data-module-card="${escHtml(mod.id)}">
+            <summary>
+                <span class="mp-mgr-ico">${mod.icon}</span>
+                <span class="mp-mgr-sum-main"><b>${escHtml(mod.title)}</b><small>${escHtml(mod.desc)}</small></span>
+                <label class="mp-mgr-master" title="Включить или выключить модуль">
+                    <input type="checkbox" data-mod="${escHtml(mod.id)}" ${moduleSettings[mod.id] !== false ? 'checked' : ''} />
+                    <span>Вкл.</span>
+                </label>
+            </summary>
+            <div class="mp-mgr-card-body">
+                ${settingsHtml}
+                ${paramsHtml}
+                ${formulasLink}
+                ${emptyNote}
+            </div>
+        </details>`;
+    }
+
+    function buildFormulaCardsHtml() {
+        return MODULE_FORMULA_DEFS.map(d => `<div class="mp-mgr-formula-card">
+            <div class="mp-mgr-formula-head">
+                <b>${escHtml(d.label)}</b>
+                <button type="button" class="mp-mgr-formula-reset" data-formula-reset="${escHtml(d.key)}">↺ Сбросить</button>
+            </div>
+            <div class="mp-mgr-formula-vars">Переменные: ${escHtml(d.vars)}</div>
+            <textarea class="mp-mgr-formula-input mp-formula-input" data-formula="${escHtml(d.key)}" spellcheck="false">${escHtml(getModuleFormula(d.key))}</textarea>
+            <div class="mp-mgr-formula-note">Можно использовать арифметику, скобки, условия ? : и Math.ceil / Math.round / Math.floor / Math.min / Math.max. При ошибке формула не сохранится.</div>
+        </div>`).join('');
+    }
+
     function openManagerModal() {
         ensureBaseUI();
         const modal = document.getElementById('mp-manager-modal');
         if (!modal) return;
-
-        const row = (key, label) => `<div class="mp-manager-row">
-            <span>${label}</span>
-            <input type="checkbox" data-mod="${key}" ${moduleSettings[key] !== false ? 'checked' : ''} />
-        </div>`;
 
         modal.innerHTML = `
             <button type="button" class="mp-modal-close" id="mp-manager-close">✖ Закрыть</button>
@@ -8405,43 +9068,142 @@
                 <div class="mp-brand-mark">MC</div>
                 <div>
                     <div class="mp-brand-name">${SCRIPT_NAME}</div>
-                    <div class="mp-brand-sub">менеджер модулей · сайт ${SITE_VERSION} · сборка <span class="mp-ver">${SCRIPT_VERSION}</span></div>
+                    <div class="mp-brand-sub">центр управления модулями · сайт ${SITE_VERSION} · сборка <span class="mp-ver">${SCRIPT_VERSION}</span></div>
                 </div>
             </div>
             <h2>Менеджер модулей</h2>
-            <p class="mp-muted" style="margin-top:0;">Изменения вступают в силу после перезагрузки страницы.</p>
-            ${row('acceptance', '📥 Приём заказов: панель ячейки, фильтр, привязка')}
-            ${row('issuance', '📤 Выдача: активная выдача и ячейки')}
-            ${row('autocalc', '🧮 Автоподсчёт: комментарии, отказы, Яндекс Маркет')}
-            ${row('cash', '💰 Касса и пакеты в панели выдачи')}
-            ${row('history', '🗂️ История ячеек, касса, база получателей')}
-            ${row('tools', '📦 Пакеты, база получателей, копия и импорт')}
-            ${row('recipientCellSuggest', '📍 Подставлять ячейку по получателю')}
-                <button type="button" id="mp-save-modules" class="mp-tools-btn green" style="width:100%;margin-top:12px;padding:11px;font-size:14px;">Сохранить и перезагрузить</button>
-            <div class="mp-tools-section">
-                <h3>Перенос данных</h3>
-                <p style="color:var(--mpc-ink-2);font-size:12px;margin:0 0 8px 0;">Старый скрипт «Ассистент Multi-Point 2.0» и эта версия используют одни и те же ключи. При замене кода в том же скрипте Tampermonkey данные сохраняются; для отдельной установки загрузите его резервную копию.</p>
-                <button type="button" id="mp-open-migration" class="mp-tools-btn violet">⇄ Перенести данные из старого скрипта</button>
+            <p class="mp-muted" style="margin-top:0;">Глубокие настройки всех модулей скрипта: включайте функции, меняйте коэффициенты и формулы расчёта. Изменения применяются после сохранения и перезагрузки страницы.</p>
+            <div class="mp-mgr-tabs">
+                <button type="button" class="mp-mgr-tab active" id="mp-mgr-tab-modules" data-mgr-tab="modules">🧩 Модули</button>
+                <button type="button" class="mp-mgr-tab" id="mp-mgr-tab-formulas" data-mgr-tab="formulas">ƒ Формулы и коэффициенты</button>
+                <button type="button" class="mp-mgr-tab" id="mp-mgr-tab-service" data-mgr-tab="service">⚙️ Сервис</button>
             </div>
-            <div class="mp-tools-section">
-                <h3>Синхронизация с Яндекс Диском</h3>
-                <p style="color:var(--mpc-ink-2);font-size:12px;margin:0 0 8px 0;">Данные хранятся в одном JSON-файле в папке приложения на вашем Яндекс Диске. Токен остаётся только в этом браузере и не попадает в резервные копии.</p>
-                <input type="password" id="mp-yandex-token" placeholder="OAuth-токен Яндекса (y0_...)" autocomplete="off" spellcheck="false" />
-                <label class="mp-yandex-check"><input type="checkbox" id="mp-yandex-enabled" /> Автосинхронизация</label>
-                <div id="mp-yandex-status" class="mp-yandex-status idle">Токен не указан — синхронизация не настроена.</div>
-                <div class="mp-yandex-actions">
-                    <button type="button" id="mp-yandex-save" class="mp-tools-btn green">Сохранить и синхронизировать</button>
-                    <button type="button" id="mp-yandex-sync" class="mp-tools-btn">Синхронизировать сейчас</button>
+            <div id="mp-mgr-panel-modules">
+                <div class="mp-mgr-toolbar">
+                    <input type="text" class="mp-mgr-search" id="mp-mgr-search" placeholder="🔍 Поиск по модулям и настройкам" autocomplete="off" />
+                    <button type="button" class="mp-tools-btn gray" id="mp-mgr-enable-all">Включить все</button>
+                    <button type="button" class="mp-tools-btn gray" id="mp-mgr-expand-all">Развернуть все</button>
+                    <button type="button" class="mp-tools-btn gray" id="mp-mgr-reset-settings">↺ Сбросить настройки</button>
+                </div>
+                <div id="mp-mgr-modules">${MODULE_CATALOG.map(buildModuleCardHtml).join('')}</div>
+            </div>
+            <div id="mp-mgr-panel-formulas" class="mp-hidden">
+                <p class="mp-mgr-service-note">Формулы применяются в панели выдачи, в корзине и в шаблонах комментариев. Коэффициенты (цена за кг, проценты, пороги, доли вычета) меняются в карточках модулей «Автоподсчёт и шаблоны», «Касса и оплата» и «История ячеек и касса».</p>
+                <button type="button" class="mp-tools-btn gray" id="mp-mgr-formulas-back" style="margin-bottom:12px;">← К коэффициентам в модулях</button>
+                ${buildFormulaCardsHtml()}
+            </div>
+            <div id="mp-mgr-panel-service" class="mp-hidden">
+                <div class="mp-tools-section">
+                    <h3>Перенос данных</h3>
+                    <p style="color:var(--mpc-ink-2);font-size:12px;margin:0 0 8px 0;">Старый скрипт «Ассистент Multi-Point 2.0» и эта версия используют одни и те же ключи. При замене кода в том же скрипте Tampermonkey данные сохраняются; для отдельной установки загрузите его резервную копию.</p>
+                    <button type="button" id="mp-open-migration" class="mp-tools-btn violet">⇄ Перенести данные из старого скрипта</button>
+                </div>
+                <div class="mp-tools-section">
+                    <h3>Синхронизация с Яндекс Диском</h3>
+                    <p style="color:var(--mpc-ink-2);font-size:12px;margin:0 0 8px 0;">Данные хранятся в одном JSON-файле в папке приложения на вашем Яндекс Диске. Токен остаётся только в этом браузере и не попадает в резервные копии.</p>
+                    <input type="password" id="mp-yandex-token" placeholder="OAuth-токен Яндекса (y0_...)" autocomplete="off" spellcheck="false" />
+                    <label class="mp-yandex-check"><input type="checkbox" id="mp-yandex-enabled" /> Автосинхронизация</label>
+                    <div id="mp-yandex-status" class="mp-yandex-status idle">Токен не указан — синхронизация не настроена.</div>
+                    <div class="mp-yandex-actions">
+                        <button type="button" id="mp-yandex-save" class="mp-tools-btn green">Сохранить и синхронизировать</button>
+                        <button type="button" id="mp-yandex-sync" class="mp-tools-btn">Синхронизировать сейчас</button>
+                    </div>
+                </div>
+                <div class="mp-tools-section">
+                    <h3>Положение окон</h3>
+                    <p style="color:var(--mpc-ink-2);font-size:12px;margin:0 0 8px 0;">Если панели уехали за край экрана или мешают, сбросьте их положение.</p>
+                    <button type="button" id="mp-reset-layout" class="mp-tools-btn gray">↺ Сбросить положение окон</button>
                 </div>
             </div>
-            <div class="mp-tools-section">
-                <h3>Положение окон</h3>
-                <p style="color:var(--mpc-ink-2);font-size:12px;margin:0 0 8px 0;">Если панели уехали за край экрана или мешают, сбросьте их положение.</p>
-                <button type="button" id="mp-reset-layout" class="mp-tools-btn gray">↺ Сбросить положение окон</button>
+            <div class="mp-mgr-save-bar">
+                <button type="button" id="mp-save-modules" class="mp-tools-btn green">💾 Сохранить и перезагрузить</button>
             </div>`;
 
         showScriptModal('mp-manager-modal');
         modal.querySelector('#mp-manager-close').onclick = () => { modal.style.display = 'none'; };
+
+        const panels = {
+            modules: modal.querySelector('#mp-mgr-panel-modules'),
+            formulas: modal.querySelector('#mp-mgr-panel-formulas'),
+            service: modal.querySelector('#mp-mgr-panel-service')
+        };
+        const tabs = Array.from(modal.querySelectorAll('.mp-mgr-tab'));
+        const switchTab = (tab) => {
+            Object.keys(panels).forEach(key => panels[key].classList.toggle('mp-hidden', key !== tab));
+            tabs.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-mgr-tab') === tab));
+            try { modal.scrollTop = 0; } catch (e) { /* ignore */ }
+        };
+        tabs.forEach(btn => { btn.onclick = () => switchTab(btn.getAttribute('data-mgr-tab')); });
+        modal.querySelectorAll('.mp-mgr-master').forEach(el => {
+            el.addEventListener('click', (e) => e.stopPropagation());
+        });
+        modal.querySelectorAll('[data-goto-formulas]').forEach(btn => {
+            btn.onclick = () => switchTab('formulas');
+        });
+        const formulasBack = modal.querySelector('#mp-mgr-formulas-back');
+        if (formulasBack) {
+            formulasBack.onclick = () => {
+                switchTab('modules');
+                const card = modal.querySelector('#mp-mod-autocalc');
+                if (card) {
+                    card.open = true;
+                    try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { /* ignore */ }
+                }
+            };
+        }
+
+        const search = modal.querySelector('#mp-mgr-search');
+        if (search) {
+            search.oninput = () => {
+                const q = normText(search.value.trim());
+                modal.querySelectorAll('#mp-mgr-modules [data-module-card]').forEach(card => {
+                    const match = !q || normText(card.textContent).indexOf(q) !== -1;
+                    card.classList.toggle('mp-hidden', !match);
+                });
+            };
+        }
+        const expandAll = modal.querySelector('#mp-mgr-expand-all');
+        if (expandAll) {
+            let expanded = false;
+            expandAll.onclick = () => {
+                expanded = !expanded;
+                modal.querySelectorAll('#mp-mgr-modules details[data-module-card]').forEach(card => { card.open = expanded; });
+                expandAll.textContent = expanded ? 'Свернуть все' : 'Развернуть все';
+            };
+        }
+        const enableAll = modal.querySelector('#mp-mgr-enable-all');
+        if (enableAll) {
+            enableAll.onclick = () => {
+                modal.querySelectorAll('input[type="checkbox"][data-mod]').forEach(chk => { chk.checked = true; });
+                showNotification('Все модули отмечены — сохраните настройки', 'ok');
+            };
+        }
+        const resetSettings = modal.querySelector('#mp-mgr-reset-settings');
+        if (resetSettings) {
+            resetSettings.onclick = () => {
+                modal.querySelectorAll('input[type="checkbox"][data-mod]').forEach(chk => {
+                    const key = chk.getAttribute('data-mod');
+                    chk.checked = DEFAULT_MODULES[key] !== false;
+                });
+                modal.querySelectorAll('.mp-param-input').forEach(inp => {
+                    const def = MODULE_PARAM_DEFS.find(d => d.key === inp.getAttribute('data-param'));
+                    if (def) inp.value = String(def.def);
+                });
+                modal.querySelectorAll('.mp-formula-input').forEach(inp => {
+                    const def = MODULE_FORMULA_DEFS.find(d => d.key === inp.getAttribute('data-formula'));
+                    if (def) inp.value = def.def;
+                });
+                showNotification('Настройки сброшены к значениям по умолчанию — сохраните изменения', 'ok');
+            };
+        }
+        modal.querySelectorAll('[data-formula-reset]').forEach(btn => {
+            btn.onclick = () => {
+                const key = btn.getAttribute('data-formula-reset');
+                const def = MODULE_FORMULA_DEFS.find(d => d.key === key);
+                const input = modal.querySelector(`.mp-formula-input[data-formula="${key}"]`);
+                if (def && input) input.value = def.def;
+            };
+        });
 
         const yandexTokenInput = modal.querySelector('#mp-yandex-token');
         const yandexEnabledInput = modal.querySelector('#mp-yandex-enabled');
@@ -8472,27 +9234,67 @@
         if (yandexSyncBtn) yandexSyncBtn.onclick = () => saveYandexFields(true);
 
         modal.querySelector('#mp-save-modules').onclick = () => {
+            const draftFormulas = {};
+            for (const def of MODULE_FORMULA_DEFS) {
+                const input = modal.querySelector(`.mp-formula-input[data-formula="${def.key}"]`);
+                const text = input ? String(input.value || '').trim() : def.def;
+                if (!text) {
+                    alert(`Формула «${def.label}» не должна быть пустой.`);
+                    if (input) { switchTab('formulas'); input.focus(); }
+                    return;
+                }
+                const sample = {
+                    base: 1000, kg: 2, kgPrice: 20, refusedSum: 100, stdRate: 0.10,
+                    employeeSum: 500, empRate: 0.05, A: 1000, B: 100, wb5Multiplier: 20,
+                    C: 100, isEmployee: 1, wb5Threshold: 5000, wb5HighDivisor: 20,
+                    wb5LowDivisor: 10, wb5EmployeeDivisor: 2, total: 1000, percent: 10,
+                    Math
+                };
+                const testValue = evalModuleFormula(text, sample, null);
+                if (!Number.isFinite(testValue)) {
+                    alert(`Формула «${def.label}» содержит ошибку. Проверьте скобки, знаки и названия переменных.`);
+                    if (input) { switchTab('formulas'); input.focus(); }
+                    return;
+                }
+                draftFormulas[def.key] = text;
+            }
             modal.querySelectorAll('input[type="checkbox"][data-mod]').forEach(chk => {
-                moduleSettings[chk.getAttribute('data-mod')] = chk.checked;
+                const key = chk.getAttribute('data-mod');
+                if (key in DEFAULT_MODULES) moduleSettings[key] = chk.checked;
             });
+            modal.querySelectorAll('.mp-param-input').forEach(inp => {
+                const key = inp.getAttribute('data-param');
+                const def = MODULE_PARAM_DEFS.find(d => d.key === key);
+                if (!def) return;
+                let v = Number(String(inp.value || '').replace(',', '.'));
+                if (!Number.isFinite(v)) v = def.def;
+                moduleConfig[key] = Math.min(def.max, Math.max(def.min, v));
+            });
+            moduleConfig.formulas = Object.assign({}, moduleConfig.formulas, draftFormulas);
             saveModuleSettings();
+            saveModuleConfig();
             modal.style.display = 'none';
-            showNotification('✅ Настройки сохранены. Перезагрузка...', 'ok');
+            showNotification('✅ Настройки модулей сохранены. Перезагрузка...', 'ok');
             setTimeout(() => window.location.reload(), 900);
         };
 
-        modal.querySelector('#mp-open-migration').onclick = () => {
-            modal.style.display = 'none';
-            openImportModal();
-        };
-
-        modal.querySelector('#mp-reset-layout').onclick = () => {
-            GM.del('mp_order_panel_state');
-            GM.del('mp_accept_panel_state');
-            GM.del('mp_panel_state');
-            showNotification('↺ Положение окон сброшено. Перезагрузка...', 'ok');
-            setTimeout(() => window.location.reload(), 700);
-        };
+        const migrationBtn = modal.querySelector('#mp-open-migration');
+        if (migrationBtn) {
+            migrationBtn.onclick = () => {
+                modal.style.display = 'none';
+                openImportModal();
+            };
+        }
+        const resetLayoutBtn = modal.querySelector('#mp-reset-layout');
+        if (resetLayoutBtn) {
+            resetLayoutBtn.onclick = () => {
+                GM.del('mp_order_panel_state');
+                GM.del('mp_accept_panel_state');
+                GM.del('mp_panel_state');
+                showNotification('↺ Положение окон сброшено. Перезагрузка...', 'ok');
+                setTimeout(() => window.location.reload(), 700);
+            };
+        }
     }
 
     // ---------- Обновления ----------
@@ -8950,7 +9752,7 @@
             <button type="button" id="mp-history-tab-current" style="${tabStyle(historyTab !== 'archive')}">📋 Актуальные (${current.length})</button>
             <button type="button" id="mp-history-tab-archive" style="${tabStyle(historyTab === 'archive')}">🗄️ Архив (${archived.length})</button>
             ${historyTab === 'archive'
-                ? `<p style="font-size:12px;color:var(--mpc-ink-2);margin:8px 0 0 0;">Сюда попадают выданные заказы, принятые ${ARCHIVE_AFTER_DAYS} и более дней назад. Полная информация остаётся в «Базе получателей».</p>`
+                ? `<p style="font-size:12px;color:var(--mpc-ink-2);margin:8px 0 0 0;">Сюда попадают выданные заказы, принятые ${getModuleParam('archiveDays')} и более дней назад. Полная информация остаётся в «Базе получателей».</p>`
                 : ''}
             <table class="mp-history-table">
                 <thead><tr><th>#</th><th>Штрих-код</th><th>Ячейка</th><th>Информация</th><th>Статус</th><th>Действие</th></tr></thead>
@@ -9044,21 +9846,88 @@
         }).join('');
     }
 
+    let cashTotalsCache = { rev: -1, dayStart: 0, sinceStart: 0, value: null };
     function computeCashTotals() {
+        const now = Date.now();
         const day = todayRange();
-        const dayTotals = sumTransactionsInRange(day.start, day.end);
+        const weekStart = mondayOfWeek(now);
         const state = getCashState();
-        const weekStart = mondayOfWeek(Date.now());
-        const weekTotals = sumTransactionsInRange(weekStart, Date.now());
         const sinceStart = state.lastEncashmentAt || weekStart;
-        const sinceTotals = sumTransactionsInRange(sinceStart, Date.now());
-        const allTime = sumTransactionsInRange(0, Date.now());
+        const cached = cashTotalsCache;
+        // todayRange().end — это «сейчас», поэтому в ключ кэша он не входит:
+        // кэш сбрасывается при изменении данных, смене дня или инкассации.
+        if (cached.value && cached.rev === GM_DATA_REV.cash &&
+            cached.dayStart === day.start && cached.sinceStart === sinceStart) {
+            return cached.value;
+        }
+        const transactions = GM.get('mp_cash_transactions', []);
+        const adjustments = GM.get('mp_cash_adjustments', []);
         const encashments = GM.get('mp_cash_encashments', []);
-        const totalEncashments = encashments.reduce((acc, e) => acc + (Number(e.amount) || 0), 0);
+
+        const dayTotals = { cash: 0, card: 0, qr: 0, adjust: 0, adjCash: 0, adjCard: 0, adjQr: 0, total: 0 };
+        const weekTotals = { cash: 0, card: 0, qr: 0, adjust: 0, adjCash: 0, adjCard: 0, adjQr: 0, total: 0 };
+        const sinceTotals = { cash: 0, card: 0, qr: 0, adjust: 0, adjCash: 0, adjCard: 0, adjQr: 0, total: 0 };
+        const allTime = { cash: 0, card: 0, qr: 0, adjust: 0, adjCash: 0, adjCard: 0, adjQr: 0, total: 0 };
+        let dayCount = 0;
+        let dayCash = 0;
+        let dayCard = 0;
+
+        const addTo = (bucket, method, amount, isAdjustment) => {
+            if (isAdjustment) {
+                const adjKey = { cash: 'adjCash', card: 'adjCard', qr: 'adjQr' }[method] || 'adjCash';
+                bucket[adjKey] += amount;
+                bucket.adjust += amount;
+            } else {
+                bucket[method] += amount;
+            }
+            bucket.total += amount;
+        };
+
+        // Все четыре диапазона считаются за один проход по операциям.
+        for (let i = 0; i < transactions.length; i++) {
+            const t = transactions[i];
+            if (!t) continue;
+            const ts = Number(t.timestamp) || 0;
+            const amount = Number(t.amount) || 0;
+            const method = ['cash', 'card', 'qr'].includes(t.method) ? t.method : 'cash';
+            if (ts <= now) addTo(allTime, method, amount, false);
+            if (ts >= sinceStart && ts <= now) addTo(sinceTotals, method, amount, false);
+            if (ts >= weekStart && ts <= now) addTo(weekTotals, method, amount, false);
+            if (ts >= day.start && ts <= day.end) addTo(dayTotals, method, amount, false);
+            if (ts >= day.start && ts < day.end) {
+                dayCount++;
+                if (t.method === 'cash') dayCash += amount;
+                else if (t.method === 'card') dayCard += amount;
+            }
+        }
+        for (let i = 0; i < adjustments.length; i++) {
+            const a = adjustments[i];
+            if (!a) continue;
+            const ts = Number(a.timestamp) || 0;
+            const amount = Number(a.amount) || 0;
+            const method = ['cash', 'card', 'qr'].includes(a.method) ? a.method : 'cash';
+            if (ts <= now) addTo(allTime, method, amount, true);
+            if (ts >= sinceStart && ts <= now) addTo(sinceTotals, method, amount, true);
+            if (ts >= weekStart && ts <= now) addTo(weekTotals, method, amount, true);
+            if (ts >= day.start && ts <= day.end) addTo(dayTotals, method, amount, true);
+        }
+
+        let totalEncashments = 0;
+        for (let i = 0; i < encashments.length; i++) {
+            const e = encashments[i];
+            if (e) totalEncashments += Number(e.amount) || 0;
+        }
         const cashBalance = allTime.cash + allTime.adjCash - totalEncashments;
         const cardSince = sinceTotals.card + sinceTotals.adjCard;
         const qrSince = sinceTotals.qr + sinceTotals.adjQr;
-        return { dayTotals, weekTotals, cashBalance, cardSince, qrSince, state };
+        const value = { dayTotals, weekTotals, cashBalance, cardSince, qrSince, state, dayCount, dayCash, dayCard };
+        cashTotalsCache = {
+            rev: GM_DATA_REV.cash,
+            dayStart: day.start,
+            sinceStart,
+            value
+        };
+        return value;
     }
 
     const cashView = {
@@ -9614,7 +10483,7 @@
     }
 
     function openCashRegisterModal() {
-        if (!moduleSettings.history) {
+        if (!moduleSettingOn('history') || !moduleSettingOn('cash')) {
             showNotification('Модуль кассы отключён в менеджере', 'warn');
             return;
         }
@@ -9880,7 +10749,7 @@
     }
 
     function openPackagesModal() {
-        if (moduleSettings.tools === false) return;
+        if (!moduleSettingOn('tools') || !moduleSettingOn('toolPackages')) return;
         ensureToolsUI();
         renderPackagesModal();
         showScriptModal('mp-pack-modal');
@@ -10001,6 +10870,7 @@
     }
 
     function openImportModal() {
+        if (!moduleSettingOn('tools') || !moduleSettingOn('toolImport')) return;
         ensureToolsUI();
         renderImportModal();
         showScriptModal('mp-import-modal');
@@ -10188,7 +11058,7 @@
     }
 
     function openStorageOverviewModal() {
-        if (moduleSettings.tools === false) return;
+        if (!moduleSettingOn('tools') || !moduleSettingOn('toolStorage')) return;
         ensureToolsUI();
         renderStorageOverviewModal();
         showScriptModal('mp-storage-modal');
@@ -10478,13 +11348,26 @@
     // ---------- База получателей ----------
 
     function parseItemInfo(item) {
-        const lines = String(item.info || '')
+        if (!item) return { name: '', phone: '', sender: '', sum: null, sumRaw: '', marketplace: 'Другое', parcelNumber: '' };
+        const rawInfo = String(item.info || '');
+        const infoCache = item.__mpParsedInfoCache;
+        if (infoCache && infoCache.info === rawInfo && infoCache.marketplace === item.marketplace) {
+            return infoCache.value;
+        }
+        const lines = rawInfo
             .replace(/<br\s*\/?>/gi, '\n')
             .split('\n')
             .map(s => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim())
             .filter(Boolean);
+        const findLine = (label) => {
+            const low = label.toLowerCase();
+            for (let i = 0; i < lines.length; i++) {
+                if (lines[i].toLowerCase().indexOf(low) === 0) return lines[i];
+            }
+            return '';
+        };
         const get = (label) => {
-            const line = lines.find(x => x.toLowerCase().indexOf(label.toLowerCase()) === 0);
+            const line = findLine(label);
             return line ? line.slice(label.length).trim() : '';
         };
         const name = get('Получатель:');
@@ -10503,7 +11386,17 @@
         const marketplace = (item.marketplace && item.marketplace !== 'Другое')
             ? item.marketplace
             : detectMarketplace(sender + ' ' + lines.join(' '));
-        return { name, phone, sender, sum, sumRaw, marketplace, parcelNumber };
+        const value = { name, phone, sender, sum, sumRaw, marketplace, parcelNumber };
+        // Кэш делаем неперечисляемым: он не попадёт в JSON при сохранении истории в GM.
+        try {
+            Object.defineProperty(item, '__mpParsedInfoCache', {
+                value: { info: rawInfo, marketplace: item.marketplace, value },
+                enumerable: false,
+                configurable: true,
+                writable: true
+            });
+        } catch (e) { /* frozen object */ }
+        return value;
     }
 
     function normPersonName(name) {
@@ -10516,6 +11409,8 @@
     }
 
     let recipientOrderIndexCache = { rev: -1, byPhone: new Map(), byName: new Map() };
+    let historyCellIndexCache = { rev: -1, value: null };
+
     function getRecipientOrderIndex() {
         if (recipientOrderIndexCache.rev === GM_DATA_REV.history) return recipientOrderIndexCache;
         const history = GM.get('mp_item_history', {});
@@ -10565,7 +11460,7 @@
 
     // Подставляет ячейку, где уже лежит заказ этого же человека
     function suggestCellForRecipient(item, opts) {
-        if (moduleSettings.recipientCellSuggest === false) return '';
+        if (!moduleSettingOn('recipientCellSuggest')) return '';
         const options = opts || {};
         const others = findOtherItemsForRecipient(item, item && item.barcode);
         if (!others.length) return '';
@@ -10675,6 +11570,7 @@
 
     // Ячейка, где уже лежит заказ этого же получателя
     function getRecipientCell(item) {
+        if (!moduleSettingOn('recipientCellSuggest')) return '';
         if (!item) return '';
         const others = findOtherItemsForRecipient(item, item.barcode);
         for (const other of others) {
@@ -10804,6 +11700,7 @@
     }
 
     function openClientsModal() {
+        if (!moduleSettingOn('tools') || !moduleSettingOn('toolClients')) return;
         ensureToolsUI();
         clientsIndex = buildRecipientsIndex();
         clientsQuery = '';
@@ -10860,7 +11757,7 @@
             Array.from(r.phones).join(' ').toLowerCase().indexOf(q) !== -1 ||
             r.orders.some(o => String(o.barcode).toLowerCase().indexOf(q) !== -1)
         );
-        const LIMIT = 200;
+        const LIMIT = getModuleParam('clientsListLimit');
         const shown = found.slice(0, LIMIT);
 
         const count = modal.querySelector('#mp-clients-count');
@@ -11140,27 +12037,15 @@
         const now = new Date();
         const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
         const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-
-        // Выполненные заказы = количество успешных операций в кассе за сегодня.
-        let operations = 0;
-        let cash = 0;
-        let card = 0;
-        const transactions = GM.get('mp_cash_transactions', []);
-        (Array.isArray(transactions) ? transactions : []).forEach(t => {
-            if (!t) return;
-            const ts = Number(t.timestamp) || 0;
-            if (ts < start || ts >= end) return;
-            operations++;
-            const amount = Number(t.amount) || 0;
-            if (t.method === 'cash') cash += amount;
-            else if (t.method === 'card') card += amount;
-        });
-
-        // Текущая касса: все поступления наличными + корректировки − инкассации.
         const cashTotals = computeCashTotals();
-        const cashbox = Number(cashTotals && cashTotals.cashBalance) || 0;
-
-        return { issued: operations, cash, card, cashbox, start, end };
+        return {
+            issued: cashTotals.dayCount || 0,
+            cash: cashTotals.dayCash || 0,
+            card: cashTotals.dayCard || 0,
+            cashbox: Number(cashTotals && cashTotals.cashBalance) || 0,
+            start,
+            end
+        };
     }
 
     function refreshTodayStatsWidget() {
@@ -11186,7 +12071,7 @@
     let todayStatsListeners = false;
     function ensureTodayStatsAutoRefresh() {
         if (!todayStatsTimer) {
-            todayStatsTimer = setInterval(refreshTodayStatsWidget, 15000);
+            todayStatsTimer = setInterval(refreshTodayStatsWidget, getModuleParam('todayStatsRefreshMs'));
         }
         if (!todayStatsListeners) {
             todayStatsListeners = true;
@@ -11274,9 +12159,9 @@
         if (!native[SITE_MENU_ROUTES.home]) return;
 
         const routeNow = getRoute();
-        const toolsOn = moduleSettings.tools !== false;
-        const historyOn = moduleSettings.history !== false;
-        const cashOn = moduleSettings.cash !== false;
+        const toolsOn = moduleSettingOn('tools');
+        const historyOn = moduleSettingOn('history');
+        const cashOn = moduleSettingOn('cash');
 
         const wrap = document.getElementById('mp-menu-wrap') || document.createElement('div');
         wrap.id = 'mp-menu-wrap';
@@ -11333,10 +12218,10 @@
         if (historyOn) add(makeMenuLink({ label: 'История ячеек', icon: 'fa-folder-open', onClick: openHistoryModal }));
         if (historyOn && cashOn) add(makeMenuLink({ label: 'Касса', icon: 'fa-money', onClick: openCashRegisterModal }));
         if (toolsOn) {
-            add(makeMenuLink({ label: 'Продажа пакетов', icon: 'fa-archive', onClick: openPackagesModal }));
-            add(makeMenuLink({ label: 'База получателей', icon: 'fa-users', onClick: openClientsModal }));
+            if (moduleSettingOn('toolPackages')) add(makeMenuLink({ label: 'Продажа пакетов', icon: 'fa-archive', onClick: openPackagesModal }));
+            if (moduleSettingOn('toolClients')) add(makeMenuLink({ label: 'База получателей', icon: 'fa-users', onClick: openClientsModal }));
         }
-        if (historyOn) add(makeMenuLink({ label: 'Адресное хранение', icon: 'fa-database', onClick: openStorageOverviewModal }));
+        if (historyOn && moduleSettingOn('toolStorage')) add(makeMenuLink({ label: 'Адресное хранение', icon: 'fa-database', onClick: openStorageOverviewModal }));
 
         const extra = [];
         ['return', 'reception', 'history', 'registry', 'supplierTurnover', 'turnover'].forEach(key => {
@@ -11344,8 +12229,8 @@
             if (item) extra.push(item);
         });
         if (toolsOn) {
-            extra.push(makeMenuLink({ label: 'Резервная копия', icon: 'fa-download', onClick: downloadBackupFile }));
-            extra.push(makeMenuLink({ label: 'Импорт данных', icon: 'fa-upload', onClick: openImportModal }));
+            if (moduleSettingOn('toolBackup')) extra.push(makeMenuLink({ label: 'Резервная копия', icon: 'fa-download', onClick: downloadBackupFile }));
+            if (moduleSettingOn('toolImport')) extra.push(makeMenuLink({ label: 'Импорт данных', icon: 'fa-upload', onClick: openImportModal }));
         }
         const updatesItem = makeMenuLink({ label: 'Обновления', icon: 'fa-refresh', onClick: openUpdatesModal });
         updatesItem.id = 'mp-menu-updates';
@@ -11403,6 +12288,23 @@
         return normText(s).replace(/\s+/g, ' ').trim();
     }
 
+    // «Сжатый» текст для поиска без пробелов и знаков:
+    // «538227-1» → «5382271», «+7 949 388-53-06» → «79493885306».
+    function compactSearchText(s) {
+        return normText(s).replace(/[^0-9a-zа-я]+/g, '');
+    }
+
+    function formatPhoneRu(phone) {
+        const d = digitsOnly(phone);
+        if (d.length === 11 && d[0] === '7') {
+            return `+7 ${d.slice(1, 4)} ${d.slice(4, 7)}-${d.slice(7, 9)}-${d.slice(9)}`;
+        }
+        if (d.length === 10) {
+            return `+7 ${d.slice(0, 3)} ${d.slice(3, 6)}-${d.slice(6, 8)}-${d.slice(8)}`;
+        }
+        return String(phone == null ? '' : phone).trim();
+    }
+
     function normOrderNumber(s) {
         return String(s || '')
             .replace(/\s*товаров\s*$/i, '')
@@ -11412,6 +12314,9 @@
     }
 
     function getHistoryCellIndex() {
+        if (historyCellIndexCache.rev === GM_DATA_REV.history && historyCellIndexCache.value) {
+            return historyCellIndexCache.value;
+        }
         const history = GM.get('mp_item_history', {});
         const byBarcode = new Map();
         const byParcel = new Map();
@@ -11436,7 +12341,8 @@
             if (rec) byRecipient.set(rec, cell);
         });
 
-        return { byBarcode, byParcel, byNumber, byRecipient };
+        historyCellIndexCache = { rev: GM_DATA_REV.history, value: { byBarcode, byParcel, byNumber, byRecipient } };
+        return historyCellIndexCache.value;
     }
 
     function readSiteOrderRow(li) {
@@ -11509,15 +12415,245 @@
         return (rec && index.byRecipient.get(rec)) || '';
     }
 
+    // Данные заказа из глобального списка сайта (window.parcels / localStorage):
+    // там есть телефон, заказчик, трек-номер и другие поля, которых нет в строке.
+    let siteParcelsStorageCache = { raw: null, map: {} };
+    function getSiteParcelsMap() {
+        const out = {};
+        const add = obj => {
+            if (!obj || typeof obj !== 'object') return;
+            Object.keys(obj).forEach(key => {
+                const it = obj[key];
+                if (it && typeof it === 'object') out[String(key)] = it;
+            });
+        };
+        try { add(PAGE.parcels); } catch (e) { /* ignore */ }
+        if (Object.keys(out).length) return out;
+        // localStorage['parcels'] может быть большим — разбираем только при изменении.
+        try {
+            const raw = localStorage.getItem('parcels');
+            if (raw) {
+                if (raw !== siteParcelsStorageCache.raw) {
+                    const parsed = JSON.parse(raw);
+                    const map = {};
+                    if (parsed && typeof parsed === 'object') {
+                        Object.keys(parsed).forEach(key => {
+                            const it = parsed[key];
+                            if (it && typeof it === 'object') map[String(key)] = it;
+                        });
+                    }
+                    siteParcelsStorageCache = { raw, map };
+                }
+                add(siteParcelsStorageCache.map);
+            }
+        } catch (e) { /* ignore */ }
+        return out;
+    }
+
+    function findSiteParcelForRow(row, parcels) {
+        if (!row || !parcels) return null;
+        const pid = String(row.pid || '').trim();
+        if (pid && parcels[pid]) return parcels[pid];
+        const num = normOrderNumber(row.parcelNumber || row.supplierNum || '');
+        const barcode = String(row.barcode || '').trim();
+        const keys = Object.keys(parcels);
+        for (let i = 0; i < keys.length; i++) {
+            const p = parcels[keys[i]];
+            if (!p) continue;
+            if (barcode && String(p.barcode || '').trim() === barcode) return p;
+            if (num && normOrderNumber(p.parcel_number) === num) return p;
+        }
+        return null;
+    }
+
+    function getIssuanceRowContentHost(li) {
+        if (!li) return null;
+        return Array.from(li.children).find(el =>
+            el.tagName === 'DIV' &&
+            !el.classList.contains('image') &&
+            !el.classList.contains('buttons') &&
+            !el.classList.contains('mp-issue-cell-big') &&
+            !el.classList.contains('mp-issue-group')
+        ) || null;
+    }
+
+    function ensureIssuanceRowPhone(li, phone) {
+        const raw = String(phone || '').trim();
+        if (!li || !raw) return;
+        const formatted = formatPhoneRu(raw);
+        let el = li.querySelector('.mp-issue-phone');
+        if (el) {
+            const val = el.querySelector('span');
+            if (val) val.textContent = formatted;
+            return;
+        }
+        const host = getIssuanceRowContentHost(li);
+        if (!host) return;
+        el = document.createElement('div');
+        el.className = 'mp-issue-phone';
+        el.innerHTML = `<b>Телефон:</b> <span>${escHtml(formatted)}</span>`;
+        const anchor = Array.from(host.children).find(d => /^получатель\s*:/i.test(String(d.textContent || '').replace(/^\s+/, '')));
+        if (anchor && anchor.nextSibling) host.insertBefore(el, anchor.nextSibling);
+        else host.appendChild(el);
+    }
+
+    function rebuildIssuanceSearchIndex(li) {
+        if (!li) return;
+        const base = li.dataset.mpBaseSearch || '';
+        const extra = li.dataset.mpExtraSearch || '';
+        const cell = li.dataset.mpCell || '';
+        const full = [base, extra, cell].filter(Boolean).join(' ');
+        li.dataset.mpSearch = normSearchText(full);
+        li.dataset.mpCompact = compactSearchText(full);
+    }
+
+    function appendIssuanceBaseSearch(li, values) {
+        if (!li) return false;
+        const list = Array.isArray(values) ? values : [values];
+        let base = li.dataset.mpBaseSearch || '';
+        let changed = false;
+        list.forEach(raw => {
+            const val = normSearchText(raw);
+            if (!val) return;
+            if (base.indexOf(val) === -1) {
+                base = base ? base + ' ' + val : val;
+                changed = true;
+            }
+        });
+        if (changed) li.dataset.mpBaseSearch = base;
+        return changed;
+    }
+
+    function enrichIssuanceRowFromParcels(li, row) {
+        if (!li || li.dataset.mpSiteData === '1') return false;
+        const parcels = getSiteParcelsMap();
+        const parcel = findSiteParcelForRow(row, parcels);
+        if (!parcel) return false;
+        li.dataset.mpSiteData = '1';
+
+        const values = [];
+        [
+            'parcel_number', 'recipient', 'telephone', 'customer', 'supplier', 'sender',
+            'store', 'track_number', 'order_number', 'barcode', 'price', 'weight',
+            'quantity', 'date_delivery', 'date_cancel', 'company_id'
+        ].forEach(key => {
+            const v = parcel[key];
+            if (v !== undefined && v !== null && String(v).trim() !== '') values.push(String(v));
+        });
+
+        const phone = String(parcel.telephone || '').trim();
+        if (phone) {
+            if (!li.dataset.mpPhone) li.dataset.mpPhone = phone;
+            ensureIssuanceRowPhone(li, phone);
+        }
+        if (!li.dataset.mpBarcode && parcel.barcode) {
+            li.dataset.mpBarcode = String(parcel.barcode).trim();
+        }
+
+        if (values.length && appendIssuanceBaseSearch(li, values)) rebuildIssuanceSearchIndex(li);
+        return true;
+    }
+
+    function enrichPendingIssuanceRows() {
+        const list = document.querySelector('#content ul.list');
+        if (!list) return 0;
+        const pending = [];
+        for (let i = 0; i < list.children.length; i++) {
+            const li = list.children[i];
+            if (li.classList.contains('mp-issue-row') && li.dataset.mpSiteData !== '1') pending.push(li);
+        }
+        if (!pending.length) return 0;
+        const parcels = getSiteParcelsMap();
+        if (!Object.keys(parcels).length) return 0;
+        let count = 0;
+        pending.forEach(li => {
+            const row = {
+                pid: li.dataset.mpPid || '',
+                barcode: li.dataset.mpBarcode || '',
+                parcelNumber: li.dataset.mpParcelNumber || '',
+                supplierNum: li.dataset.mpOrderNum || li.dataset.mpParcelNumber || ''
+            };
+            if (enrichIssuanceRowFromParcels(li, row)) count++;
+            else li.dataset.mpSiteData = '1'; // данных для этой строки нет — не проверяем повторно
+        });
+        return count;
+    }
+
+    function issuanceRowMatches(li, normalizedQuery) {
+        const q = normalizedQuery === undefined ? '' : String(normalizedQuery || '');
+        if (!q) return true;
+        const hay = li.dataset.mpSearch || '';
+        if (hay.indexOf(q) !== -1) return true;
+        const compactHay = li.dataset.mpCompact || compactSearchText(hay);
+        const tokens = q.split(' ').filter(Boolean);
+        if (!tokens.length) return true;
+        return tokens.every(tok => {
+            if (hay.indexOf(tok) !== -1) return true;
+            const compactTok = compactSearchText(tok);
+            if (!compactTok) return false;
+            if (compactHay.indexOf(compactTok) !== -1) return true;
+            // Российские телефоны: «8 949…» и «+7 949…» ищем в обоих форматах.
+            if (/^8\d{10}$/.test(compactTok)) return compactHay.indexOf('7' + compactTok.slice(1)) !== -1;
+            if (/^7\d{10}$/.test(compactTok)) return compactHay.indexOf(compactTok.slice(1)) !== -1;
+            return false;
+        });
+    }
+
+    function findIssuanceHistoryKey(history, params) {
+        const p = params || {};
+        const barcode = String(p.barcode || '').trim();
+        if (barcode && history[barcode]) return barcode;
+        const rowPid = String(p.rowPid || '').trim();
+        const normNum = normOrderNumber(p.supplierNum || p.parcelNumber || '');
+        let found = '';
+        Object.keys(history).some(key => {
+            const it = history[key];
+            if (!it) return false;
+            if (rowPid && String(it.parcelId || '') === rowPid) {
+                found = key;
+                return true;
+            }
+            if (normNum && normOrderNumber(it.parcelNumber || it.supplierNum || '') === normNum) {
+                found = key;
+                return true;
+            }
+            return false;
+        });
+        return found;
+    }
+
+    function openIssuanceCellPicker(li, currentCell) {
+        const cell = normalizeCellName(currentCell);
+        const rowText = li ? (li.dataset.mpOrderNum || li.dataset.mpParcelNumber || '') : '';
+        const orderRef = rowText ? ` № ${rowText}` : '';
+        openCellsModal(chosen => {
+            if (chosen) assignIssuanceOrderCell(li, chosen);
+            else clearIssuanceOrderCell(li);
+            setTimeout(() => focusIssuanceSearch(true), 0);
+        }, cell, {
+            allowClear: !!cell,
+            focusQuick: true,
+            returnFocusId: 'mp-issue-search',
+            title: cell ? `🗂 Замена ячейки (${cell})` : '🗂 Присвоить ячейку заказу',
+            hint: cell
+                ? `Сейчас заказ${orderRef} в ячейке ${cell}. Нажмите на другую ячейку или введите её номер, чтобы заменить.`
+                : `Выберите ячейку для заказа${orderRef}: нажмите на нужную или введите номер.`
+        });
+    }
+
     function assignIssuanceOrderCell(li, cell) {
+        if (!li) return;
         const cellName = normalizeCellName(cell);
-        if (!li || !cellName) return;
+        if (!cellName) {
+            clearIssuanceOrderCell(li);
+            return;
+        }
 
         const row = readSiteOrderRow(li);
+        enrichIssuanceRowFromParcels(li, row);
         const rowPid = String(row.pid || li.dataset.mpPid || '').trim();
         const rowCid = String(row.cid || li.dataset.mpCid || '').trim();
         const rowNum = row.parcelNumber || row.supplierNum || li.dataset.mpParcelNumber || '';
-        const normNum = normOrderNumber(row.supplierNum || rowNum);
         const history = GM.get('mp_item_history', {});
         let barcode = String(li.dataset.mpBarcode || row.barcode || '').trim();
         if (!barcode) {
@@ -11525,23 +12661,12 @@
             if (bcEl) barcode = String(bcEl.getAttribute('data-barcode') || '').trim();
         }
 
-        let existingKey = '';
-        if (barcode && history[barcode]) existingKey = barcode;
-        if (!existingKey) {
-            Object.keys(history).some(key => {
-                const it = history[key];
-                if (!it) return false;
-                if (rowPid && String(it.parcelId || '') === rowPid) {
-                    existingKey = key;
-                    return true;
-                }
-                if (normNum && normOrderNumber(it.parcelNumber || it.supplierNum || '') === normNum) {
-                    existingKey = key;
-                    return true;
-                }
-                return false;
-            });
-        }
+        const existingKey = findIssuanceHistoryKey(history, {
+            barcode,
+            rowPid,
+            supplierNum: row.supplierNum,
+            parcelNumber: rowNum
+        });
 
         if (!barcode) {
             if (existingKey) barcode = existingKey;
@@ -11579,24 +12704,66 @@
             cellAssignedManually: true,
             cellAssignedAt: now
         });
+        if (!prev) item.createdFromIssuanceCell = true;
         const extraCells = getCellExtraCells(cellName);
         if (extraCells.length) item.extraCells = extraCells;
         else delete item.extraCells;
 
         const occupied = getOccupiedCells();
-        if (prevActive && prev.cell && normalizeCellName(prev.cell) !== cellName) {
-            getItemCellKeys(prev).forEach(cellKey => bumpCell(occupied, cellKey, -1, { barcode: item.barcode }));
-        }
-        getCellOccupancyKeys(cellName).forEach(cellKey => bumpCell(occupied, cellKey, +1, item));
+        const affectedCells = [];
+        if (prev) getItemCellKeys(prev).forEach(c => affectedCells.push(c));
+        getCellOccupancyKeys(cellName).forEach(c => affectedCells.push(c));
         history[key] = item;
+        rebuildOccupiedForCells(occupied, history, affectedCells);
         GM.set('mp_item_history', history);
         saveOccupiedCells(occupied);
 
         li.dataset.mpCell = cellName;
-        li.dataset.mpSearch = (li.dataset.mpBaseSearch || normSearchText(li.textContent)) + ' ' + cellName;
+        rebuildIssuanceSearchIndex(li);
         ensureOrderCellBadge(li, cellName, 'big');
         applyIssuanceList();
         showNotification(`📍 Заказ ${row.supplierNum || item.barcode} перемещён в ячейку ${cellName}`, 'ok');
+    }
+
+    function clearIssuanceOrderCell(li) {
+        if (!li) return;
+        const row = readSiteOrderRow(li);
+        const rowPid = String(row.pid || li.dataset.mpPid || '').trim();
+        const rowNum = row.parcelNumber || row.supplierNum || li.dataset.mpParcelNumber || '';
+        let barcode = String(li.dataset.mpBarcode || row.barcode || '').trim();
+        if (!barcode) {
+            const bcEl = li.querySelector('[data-barcode]');
+            if (bcEl) barcode = String(bcEl.getAttribute('data-barcode') || '').trim();
+        }
+        const history = GM.get('mp_item_history', {});
+        const existingKey = findIssuanceHistoryKey(history, {
+            barcode,
+            rowPid,
+            supplierNum: row.supplierNum,
+            parcelNumber: rowNum
+        });
+        if (existingKey && history[existingKey]) {
+            const prev = history[existingKey];
+            const occupied = getOccupiedCells();
+            const affectedCells = getItemCellKeys(prev);
+            if (prev.createdFromIssuanceCell) {
+                delete history[existingKey];
+            } else {
+                prev.cell = '';
+                delete prev.extraCells;
+                delete prev.cellAssignedManually;
+                delete prev.cellAssignedAt;
+                history[existingKey] = prev;
+            }
+            rebuildOccupiedForCells(occupied, history, affectedCells);
+            GM.set('mp_item_history', history);
+            saveOccupiedCells(occupied);
+        }
+        li.dataset.mpCell = '';
+        rebuildIssuanceSearchIndex(li);
+        ensureOrderCellBadge(li, '', 'big');
+        applyIssuanceList();
+        showNotification(`🗂 Ячейка снята с заказа ${row.supplierNum || rowNum || ''}`.trim(), 'warn');
     }
 
     function ensureOrderCellBadge(li, cell, place) {
@@ -11607,10 +12774,29 @@
                 big.className = 'mp-issue-cell-big';
                 li.appendChild(big);
             }
+            big.onclick = null;
+            big.onkeydown = null;
+            big.removeAttribute('role');
+            big.removeAttribute('aria-label');
+            big.removeAttribute('tabindex');
             if (cell) {
                 big.classList.remove('mp-assignable');
-                big.innerHTML = `<b>${escHtml(cell)}</b><span>ячейка</span>`;
+                big.classList.add('mp-cell-edit');
+                big.setAttribute('role', 'button');
+                big.setAttribute('tabindex', '0');
+                big.setAttribute('aria-label', `Ячейка ${cell}. Нажмите, чтобы заменить`);
+                big.title = `Ячейка ${cell}. Нажмите, чтобы заменить`;
+                big.innerHTML = `<b>${escHtml(cell)}</b><span>ячейка · <em>заменить</em></span>`;
+                const openPicker = (e) => {
+                    if (e) { e.preventDefault(); e.stopPropagation(); }
+                    openIssuanceCellPicker(li, cell);
+                };
+                big.onclick = openPicker;
+                big.onkeydown = (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') openPicker(e);
+                };
             } else {
+                big.classList.remove('mp-cell-edit');
                 big.classList.add('mp-assignable');
                 big.innerHTML = '<button type="button" class="mp-issue-assign-btn" title="Назначить ячейку заказу">Присвоить</button>';
                 const assignBtn = big.querySelector('.mp-issue-assign-btn');
@@ -11618,7 +12804,7 @@
                     assignBtn.onclick = (e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        openCellsModal(chosen => assignIssuanceOrderCell(li, chosen), '');
+                        openIssuanceCellPicker(li, '');
                     };
                 }
             }
@@ -11675,16 +12861,34 @@
             li.dataset.mpSupplier = row.supplier || '';
             li.dataset.mpSumRaw = row.sumRaw || '';
             li.dataset.mpBaseSearch = normSearchText(li.textContent);
-            li.dataset.mpCell = cell;
-            li.dataset.mpSearch = li.dataset.mpBaseSearch + ' ' + cell;
-            ensureOrderCellBadge(li, cell, 'big');
+            li.dataset.mpExtraSearch = '';
+            li.dataset.mpCell = cell || '';
+            rebuildIssuanceSearchIndex(li);
+            // Дополняем строку телефоном и остальными полями из данных сайта
+            enrichIssuanceRowFromParcels(li, row);
+            ensureOrderCellBadge(li, cell || '', 'big');
         });
 
         enhanceMarketplaceRows();
         return rows;
     }
 
+    function focusIssuanceSearch(force) {
+        const input = document.getElementById('mp-issue-search');
+        if (!input) return false;
+        const active = document.activeElement;
+        if (!force && active && active !== input) {
+            const hiddenNative = active.id === 'scan-input' ||
+                (active.closest && active.closest('.box-filter, .mp-native-hidden')) ||
+                (active.classList && active.classList.contains('mp-native-hidden'));
+            if (!hiddenNative && active !== document.body && active !== document.documentElement) return false;
+        }
+        try { input.focus({ preventScroll: true }); } catch (e) { try { input.focus(); } catch (e2) { /* ignore */ } }
+        return document.activeElement === input;
+    }
+
     function initIssuanceListUI() {
+        if (!moduleSettingOn('issuance')) return;
         if (getRoute() !== 'parcel/balance') return;
         const content = document.getElementById('content');
         if (!content) return;
@@ -11693,6 +12897,7 @@
         if (!list || !list.querySelector('li')) return;
         if (document.getElementById('mp-issue-toolbar')) {
             applyIssuanceList();
+            focusIssuanceSearch(false);
             return;
         }
 
@@ -11704,7 +12909,7 @@
         tb.className = 'mp-smart-toolbar';
         tb.innerHTML = `
             <div class="mp-smart-row">
-                <input type="text" id="mp-issue-search" placeholder="Поиск: получатель, заказ, ячейка, штрих-код…" autocomplete="off">
+                <input type="text" id="mp-issue-search" placeholder="Поиск: ФИО, телефон, номер заказа, ячейка, штрих-код…" autocomplete="off">
                 <span id="mp-issue-counter" class="mp-smart-counter"></span>
             </div>
             <div class="mp-smart-row">
@@ -11728,12 +12933,13 @@
             tb.querySelector('#mp-issue-onlycell').checked = false;
             tb.querySelector('#mp-issue-group').checked = false;
             applyIssuanceList();
+            focusIssuanceSearch(true);
         });
 
         tb.querySelector('#mp-issue-search').addEventListener('keydown', (e) => {
             if (e.key !== 'Enter') return;
             e.preventDefault();
-            const first = rows.find(li => !li.classList.contains('mp-row-filtered'));
+            const first = ensureIssuanceRows().find(li => !li.classList.contains('mp-row-filtered'));
             const link = first && first.querySelector('.buttons a[href]');
             if (link) link.click();
         });
@@ -11741,39 +12947,88 @@
         applyIssuanceList();
         refreshIssuanceCellsFromSite();
 
-        if (!isCompactLayout()) {
-            setTimeout(() => {
-                const search = document.getElementById('mp-issue-search');
-                if (search) search.focus({ preventScroll: true });
-            }, 150);
+        // Поле поиска активно с самого начала — в том числе на узких экранах,
+        // где сайт сам фокусирует своё скрытое поле сканирования.
+        focusIssuanceSearch(true);
+        [0, 60, 180, 400, 800, 1400, 2200, 3200].forEach(ms => {
+            setTimeout(() => focusIssuanceSearch(false), ms);
+        });
+        if (!document.__mpIssueFocusRedirect) {
+            document.__mpIssueFocusRedirect = true;
+            document.addEventListener('focusin', (e) => {
+                if (getRoute() !== 'parcel/balance') return;
+                const t = e.target;
+                if (!t || t.id === 'mp-issue-search') return;
+                const hiddenNative = t.id === 'scan-input' ||
+                    (t.closest && t.closest('.box-filter, .mp-native-hidden')) ||
+                    (t.classList && t.classList.contains('mp-native-hidden'));
+                if (!hiddenNative) return;
+                const s = document.getElementById('mp-issue-search');
+                if (!s) return;
+                try { s.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+            }, true);
+        }
+        // Клик по тексту строки/панели (или закрытие приветственного окна) возвращает
+        // фокус в поиск, но не мешает чекбоксам, полям и открытым модальным окнам.
+        if (!document.__mpIssueClickFocus) {
+            document.__mpIssueClickFocus = true;
+            document.addEventListener('click', (e) => {
+                if (getRoute() !== 'parcel/balance') return;
+                const target = e.target;
+                if (!target || !target.closest) return;
+                const inScope = !!target.closest('#content ul.list, #mp-issue-toolbar, #mp-agreement-accept, #mp-update-welcome-ok');
+                if (!inScope) return;
+                setTimeout(() => {
+                    if (getRoute() !== 'parcel/balance') return;
+                    if (Array.from(document.querySelectorAll('.mp-modal')).some(m => m.style.display === 'block')) return;
+                    const a = document.activeElement;
+                    const isIdle = !a || a === document.body || a === document.documentElement ||
+                        a.id === 'scan-input' || (a.classList && a.classList.contains('mp-native-hidden'));
+                    if (isIdle) focusIssuanceSearch(false);
+                }, 0);
+            }, true);
         }
 
         if (!window.__mpIssueWatch) {
             window.__mpIssueWatch = setInterval(() => {
                 if (getRoute() !== 'parcel/balance') return;
-                const hasNew = Array.from(document.querySelectorAll('#content ul.list > li')).some(li => {
+                const list = document.querySelector('#content ul.list');
+                if (!list) return;
+                const items = Array.from(list.children);
+                // Быстрая проверка: пока число строк и обработанных строк совпадает,
+                // тяжёлый обход и сравнение всех строк не нужны.
+                let rowsCount = 0;
+                let handledCount = 0;
+                for (let i = 0; i < items.length; i++) {
+                    const li = items[i];
+                    if (li.tagName !== 'LI') continue;
                     const isRow = li.querySelector('.buttons') || li.querySelector('input[name^="selected"]');
-                    return isRow && !li.classList.contains('mp-issue-row');
-                });
-                // Если сайт показал ячейку в строке позже (или подгрузил строки
-                // асинхронно) — подхватываем её вместо кнопки «Присвоить».
+                    if (!isRow) continue;
+                    rowsCount++;
+                    if (li.classList.contains('mp-issue-row')) handledCount++;
+                }
+                const hasNew = rowsCount !== handledCount;
                 let nativeCellUpdated = false;
-                document.querySelectorAll('#content ul.list > li.mp-issue-row').forEach(li => {
-                    if (li.dataset.mpCell) return;
-                    const nativeCell = normalizeCellName(readSiteOrderRow(li).cell);
-                    if (!nativeCell) return;
-                    li.dataset.mpCell = nativeCell;
-                    li.dataset.mpBaseSearch = li.dataset.mpBaseSearch || normSearchText(li.textContent);
-                    li.dataset.mpSearch = li.dataset.mpBaseSearch + ' ' + nativeCell;
-                    ensureOrderCellBadge(li, nativeCell, 'big');
-                    nativeCellUpdated = true;
-                });
-                if (hasNew || nativeCellUpdated) {
+                // Полную сверку ячеек делаем не чаще раза в 5 секунд либо при новых строках.
+                if (hasNew || Date.now() - (window.__mpIssueCellSweepAt || 0) > 5000) {
+                    window.__mpIssueCellSweepAt = Date.now();
+                    list.querySelectorAll(':scope > li.mp-issue-row').forEach(li => {
+                        if (li.dataset.mpCell) return;
+                        const nativeCell = normalizeCellName(readSiteOrderRow(li).cell);
+                        if (!nativeCell) return;
+                        li.dataset.mpCell = nativeCell;
+                        rebuildIssuanceSearchIndex(li);
+                        ensureOrderCellBadge(li, nativeCell, 'big');
+                        nativeCellUpdated = true;
+                    });
+                }
+                const siteDataUpdated = enrichPendingIssuanceRows() > 0;
+                if (hasNew || nativeCellUpdated || siteDataUpdated) {
                     ensureIssuanceRows();
                     lastIssuanceRefresh = 0;
                     applyIssuanceList();
                 }
-            }, 1000);
+            }, 1200);
         }
     }
 
@@ -11827,17 +13082,21 @@
                 const cell = cellByNumber.get(num) || '';
                 const barcodes = barcodesByNumber.get(num) || [];
 
-                let baseSearch = li.dataset.mpBaseSearch || '';
+                let extra = li.dataset.mpExtraSearch || '';
                 barcodes.forEach(barcode => {
-                    if (baseSearch.indexOf(barcode) === -1) {
-                        baseSearch += ' ' + normSearchText(barcode);
+                    const val = normSearchText(barcode);
+                    if (val && extra.indexOf(val) === -1) {
+                        extra = extra ? extra + ' ' + val : val;
                     }
                 });
-                li.dataset.mpBaseSearch = baseSearch;
+                if (extra !== (li.dataset.mpExtraSearch || '')) {
+                    li.dataset.mpExtraSearch = extra;
+                    rebuildIssuanceSearchIndex(li);
+                }
 
                 if (!cell) return;
                 li.dataset.mpCell = cell;
-                li.dataset.mpSearch = baseSearch + ' ' + cell;
+                rebuildIssuanceSearchIndex(li);
                 ensureOrderCellBadge(li, cell, 'big');
             });
 
@@ -11854,9 +13113,10 @@
 
         const rows = ensureIssuanceRows();
         if (!rows.length) return;
+        enrichPendingIssuanceRows();
         enhanceMarketplaceRows();
 
-        if (Date.now() - lastIssuanceRefresh > 5000) {
+        if (Date.now() - lastIssuanceRefresh > getModuleParam('issuanceRefreshMs')) {
             lastIssuanceRefresh = Date.now();
             refreshIssuanceCellsFromSite();
         }
@@ -11869,7 +13129,7 @@
         let withCell = 0;
         rows.forEach(li => {
             const cell = li.dataset.mpCell || '';
-            const match = (!q || (li.dataset.mpSearch || '').indexOf(q) !== -1) && (!onlyCell || !!cell);
+            const match = (!q || issuanceRowMatches(li, q)) && (!onlyCell || !!cell);
             li.classList.toggle('mp-row-filtered', !match);
             if (match) visible++;
             if (cell) withCell++;
@@ -11927,6 +13187,7 @@
     // ---------- «Инвентаризация»: чек-лист по заказам ----------
 
     function initInventoryUI() {
+        if (!moduleSettingOn('inventory')) return;
         if (getRoute() !== 'parcel/inventory') return;
         const content = document.getElementById('content');
         if (!content) return;
@@ -11954,11 +13215,13 @@
     }
 
     function initViewedMarketplaceUI() {
+        if (!moduleSettingOn('viewedMarketplace')) return;
         if (getRoute() !== 'report/viewed') return;
         const run = () => {
             try {
                 enhanceMarketplaceRows();
                 document.querySelectorAll('#content ul.list').forEach(list => {
+                    list.dataset.mpViewedSeen = '1';
                     if (!list.__mpViewedObserver) {
                         list.__mpViewedObserver = new MutationObserver(run);
                         list.__mpViewedObserver.observe(list, { childList: true });
@@ -11975,8 +13238,17 @@
         if (!window.__mpViewedWatch) {
             window.__mpViewedWatch = setInterval(() => {
                 if (getRoute() !== 'report/viewed') return;
+                // Если разметка списка не менялась, пересобирать иконки не нужно.
+                // В подпись входит и признак «список уже обработан» — если сайт
+                // заменит сам <ul> на новый с тем же числом строк, подпись изменится.
+                const sig = Array.from(document.querySelectorAll('#content ul.list'))
+                    .map(list => (list.dataset.mpViewedSeen || '0') + ':' + list.children.length + ':' +
+                        list.querySelectorAll('.mp-mp-row').length + ':' + (list.textContent || '').length)
+                    .join('|');
+                if (sig === window.__mpViewedSig) return;
+                window.__mpViewedSig = sig;
                 run();
-            }, 1500);
+            }, 2000);
         }
     }
 
@@ -12137,6 +13409,7 @@
     let mpCartBusy = false;
 
     function initCartUI() {
+        if (!moduleSettingOn('cart')) return;
         if (getRoute() !== 'parcel/cart') return;
         const content = document.getElementById('content');
         if (!content) return;
@@ -12343,11 +13616,7 @@
     }
 
     function calcCartEmployee(base, kg) {
-        const sum = Number(base) || 0;
-        if (!(kg > 0)) return Math.ceil(sum / 2);
-        const weightCost = Math.round(kg * KG_PRICE_PER_KG * 100) / 100;
-        const delivery = Math.max(0, sum - weightCost);
-        return Math.min(sum, weightCost + Math.ceil(delivery / 2));
+        return calcEmployeeAmountFor(base, kg);
     }
 
     function getCartCardPayable(card, ctxOverride) {
@@ -12404,7 +13673,7 @@
         if (root && typeof root.__mpUpdateChange === 'function') root.__mpUpdateChange();
     }
 
-    function renderCartPackInfo(card) {
+    function renderCartPackInfo(card, skipTotals) {
         const packInput = card.querySelector('.mp-cart-pack-qty');
         const packInfo = card.querySelector('.mp-cart-pack-info');
         if (!packInput || !packInfo) return;
@@ -12419,11 +13688,16 @@
         const priceText = price > 0 ? `${money(price)}/шт` : 'цена не задана';
         packInfo.textContent = `${qty} шт × ${priceText} = ${money(qty * price)} · остаток ${stock}`;
         refreshChangeCalc(card);
-        updateCartTotalBox();
+        if (!skipTotals) updateCartTotalBox();
     }
 
     function refreshCartPackages() {
-        document.querySelectorAll('.mp-cart-item').forEach(renderCartPackInfo);
+        // Общий итог и сдача пересчитываются один раз в конце,
+        // а не N раз при переборе всех карточек корзины.
+        const cards = document.querySelectorAll('.mp-cart-item');
+        if (!cards.length) return;
+        cards.forEach(card => renderCartPackInfo(card, true));
+        updateCartTotalBox();
     }
 
     function getCartReportData(card) {
@@ -12569,6 +13843,20 @@
             ? `${mpMeta.title}: ${ctx.sender}`
             : mpMeta.title;
 
+        const cartTemplatesOn = moduleSettingOn('autocalc');
+        const cartTplEmployee = cartTemplatesOn && moduleSettingOn('templateEmployee');
+        const cartTplFlyer = cartTemplatesOn && moduleSettingOn('templateFlyer');
+        const cartTplRefusal = cartTemplatesOn && moduleSettingOn('templateRefusal');
+        const cartTplWb5 = cartTemplatesOn && moduleSettingOn('templateWb5');
+        const cartTplYandex = cartTemplatesOn && moduleSettingOn('templateYandex');
+        const cartGenButtons = [];
+        if (cartTplEmployee) cartGenButtons.push('<button type="button" data-gen="employee">Сотрудник</button>');
+        if (cartTplFlyer) cartGenButtons.push('<button type="button" data-gen="flyer">Флаер</button>');
+        if (cartTplRefusal) cartGenButtons.push('<button type="button" data-gen="refusal">Отказ</button>');
+        if (cartTplWb5) cartGenButtons.push('<button type="button" data-gen="wb5">Отказ 5% ВБ</button>');
+        if (cartTplYandex) cartGenButtons.push('<button type="button" data-gen="yandex">ЯМ</button>');
+        const cartShowPacks = moduleSettingOn('cash') && moduleSettingOn('cashPackages') && moduleSettingOn('tools') && moduleSettingOn('toolPackages');
+        const cartShowChange = moduleSettingOn('cash') && moduleSettingOn('cashChangeCalc');
         const card = document.createElement('div');
         card.className = 'mp-cart-item';
         card.dataset.key = key;
@@ -12593,13 +13881,8 @@
                 Сумма: <b class="mp-amount-value">${sum.toFixed(2)} ₽</b>
             </div>
             ${methods.length ? `<div class="mp-cart-pay">${methods.map(m => `<button type="button" data-method="${m}">${m === 'cash' ? '💵 Наличные' : '💳 Карта'}</button>`).join('')}</div>` : ''}
-            <div class="mp-cart-gen">
-                <button type="button" data-gen="employee">Сотрудник</button>
-                <button type="button" data-gen="flyer">Флаер</button>
-                <button type="button" data-gen="refusal">Отказ</button>
-                <button type="button" data-gen="wb5">Отказ 5% ВБ</button>
-                <button type="button" data-gen="yandex">ЯМ</button>
-
+            <div class="mp-cart-gen${cartGenButtons.length ? '' : ' mp-hidden'}">
+                ${cartGenButtons.join('')}
             </div>
             <div class="mp-cart-sub mp-cart-refusal mp-hidden">
                 <div class="mp-cart-rows">
@@ -12628,12 +13911,12 @@
                     <button type="button" data-yandex-act="refusal">Отказ</button>
                 </div>
                 <div class="mp-cart-yandex-choice mp-hidden">
-                    <button type="button" data-role="client">Клиент (10%)</button>
-                    <button type="button" data-role="employee">Сотрудник (5%)</button>
+                    <button type="button" data-role="client">Клиент (${escHtml(formatModulePercent(getModuleParam('yandexClientPercent')))}%)</button>
+                    <button type="button" data-role="employee">Сотрудник (${escHtml(formatModulePercent(getModuleParam('yandexEmployeePercent')))}%)</button>
                     <button type="button" data-role="cancel">Отмена</button>
                 </div>
             </div>
-            <div class="mp-cart-packs">
+            <div class="mp-cart-packs${cartShowPacks ? '' : ' mp-hidden'}">
                 <span class="mp-cart-packs-label">📦 Пакеты</span>
                 <button type="button" class="mp-cart-pack-minus">−</button>
                 <input type="number" class="mp-cart-pack-qty" min="0" step="1" value="0">
@@ -12647,7 +13930,7 @@
             </div>
             <div class="mp-cart-error mp-hidden"></div>
             </div>
-            <div class="mp-cart-side">
+            <div class="mp-cart-side${cartShowChange ? '' : ' mp-hidden'}">
                 ${buildChangeBoxHtml('Сдача по заказу')}
             </div>`;
 
@@ -12745,11 +14028,11 @@
             if (ctx.kf <= count) {
                 comment = `${ctx.num} товаров ${ctx.mp} выдано 0 из ${ctx.kf}, взято 0р, полный отказ на месте`;
             } else if (!isEmployee) {
-                const taken = Math.max(0, Math.round(ctx.sum - refusedSum * 0.10));
+                const taken = calcStandardRefusalTaken(ctx.sum, refusedSum);
                 comment = `${ctx.num} товаров ${ctx.mp} выдано ${kv} из ${ctx.kf}, взято ${taken}р, частичный отказ на месте`;
             } else {
                 const sumEmployee = calcCartEmployee(ctx.sum, ctx.kg);
-                const taken = Math.max(0, Math.round(sumEmployee - refusedSum * 0.05));
+                const taken = calcEmployeeRefusalTaken(sumEmployee, refusedSum);
                 comment = `${ctx.num} товаров ${ctx.mp} выдано ${kv} из ${ctx.kf}, взято ${taken}р, частичный отказ на месте (сотрудник)`;
             }
 
@@ -12802,18 +14085,17 @@
         };
 
         const finishYandex = (role) => {
-            const percent = role === 'employee' ? 5 : 10;
             const { total, filled } = getYandexData();
             let comment = '';
 
             if (yandexAction === 'issue') {
-                const taken = Math.round(total * percent / 100);
+                const taken = calcYandexTaken(total, role === 'employee');
                 comment = `${ctx.num} товаров ЯМ выдано, взято ${taken}р`;
             } else if (yandexAction === 'refusal') {
                 if (filled === 0) {
                     comment = `${ctx.num} товаров ЯМ выдано 0 из ${ctx.kf}, взято 0р, полный отказ на месте`;
                 } else {
-                    const taken = Math.round(total * percent / 100);
+                    const taken = calcYandexTaken(total, role === 'employee');
                     comment = `${ctx.num} товаров ЯМ выдано ${filled} из ${ctx.kf}, взято ${taken}р, частичный отказ на месте`;
                 }
             }
@@ -13380,16 +14662,16 @@
     }
 
     function initMainScreenTools() {
-        if (moduleSettings.tools === false) return;
+        if (!moduleSettingOn('tools')) return;
         if (document.getElementById('mp-menu-wrap')) return;
         const boxCategory = getNativeMenuCategory();
         if (!boxCategory) return;
         ensureToolsUI();
-        addSidebarItem(boxCategory, 'mp-box-packages-btn', '📦 Продажа пакетов', openPackagesModal);
-        addSidebarItem(boxCategory, 'mp-box-clients-btn', '👥 База получателей', openClientsModal);
-        addSidebarItem(boxCategory, 'mp-box-backup-btn', '💾 Резервная копия', downloadBackupFile);
-        addSidebarItem(boxCategory, 'mp-box-import-btn', '📥 Импорт данных', openImportModal);
-        addSidebarItem(boxCategory, 'mp-box-storage-btn', '🗄️ Адресное хранение', openStorageOverviewModal);
+        if (moduleSettingOn('toolPackages')) addSidebarItem(boxCategory, 'mp-box-packages-btn', '📦 Продажа пакетов', openPackagesModal);
+        if (moduleSettingOn('toolClients')) addSidebarItem(boxCategory, 'mp-box-clients-btn', '👥 База получателей', openClientsModal);
+        if (moduleSettingOn('toolBackup')) addSidebarItem(boxCategory, 'mp-box-backup-btn', '💾 Резервная копия', downloadBackupFile);
+        if (moduleSettingOn('toolImport')) addSidebarItem(boxCategory, 'mp-box-import-btn', '📥 Импорт данных', openImportModal);
+        if (moduleSettingOn('toolStorage')) addSidebarItem(boxCategory, 'mp-box-storage-btn', '🗄️ Адресное хранение', openStorageOverviewModal);
     }
 
     // ============================================================
@@ -13597,19 +14879,22 @@
             }
             nySnowCtx.beginPath();
             nySnowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            nySnowCtx.shadowColor = f.blue ? 'rgba(96, 165, 250, .65)' : 'rgba(99, 102, 241, .42)';
-            nySnowCtx.shadowBlur = f.r * 2.8;
             nySnowCtx.fillStyle = f.blue
                 ? `rgba(191, 219, 254, ${f.alpha})`
                 : `rgba(238, 246, 255, ${f.alpha})`;
             nySnowCtx.fill();
         }
-        nySnowCtx.shadowBlur = 0;
     }
 
     function newYearSnowTick(ts) {
         if (!nySnowRunning) return;
-        const dt = nySnowLastTs ? ts - nySnowLastTs : 16.667;
+        // Ограничиваем анимацию 30 кадрами/с:Canvas с десятками частиц
+        // больше не отнимает CPU на каждом кадре дисплея.
+        if (nySnowLastTs && ts - nySnowLastTs < 30) {
+            nySnowRaf = requestAnimationFrame(newYearSnowTick);
+            return;
+        }
+        const dt = nySnowLastTs ? ts - nySnowLastTs : 33.333;
         nySnowLastTs = ts;
         drawNewYearSnow(dt);
         nySnowRaf = requestAnimationFrame(newYearSnowTick);
@@ -13852,6 +15137,7 @@
     }
 
     function initNewYearMode() {
+        if (!moduleSettingOn('newYear')) return;
         syncNewYearUi();
         if (!nyModeTimer) nyModeTimer = setInterval(syncNewYearUi, 30000);
     }
@@ -15030,13 +16316,19 @@
         initMainScreenTools();
         // Необязательные модули запускаем после первых кадров: интерфейс
         // появляется быстрее, а снег и синхронизация не задерживают старт.
-        setTimeout(() => { try { initNewYearMode(); } catch (e) { console.error('[MP] Новый год', e); } }, 260);
+        setTimeout(() => {
+            if (!moduleSettingOn('newYear')) return;
+            try { initNewYearMode(); } catch (e) { console.error('[MP] Новый год', e); }
+        }, 260);
         autoOpenShipmentSupplier();
-        initIssuanceListUI();
-        initInventoryUI();
-        initViewedMarketplaceUI();
-        initCartUI();
-        setTimeout(() => { try { initYandexSync(); } catch (e) { console.error('[MP] Яндекс Диск', e); } }, 420);
+        if (moduleSettingOn('issuance')) initIssuanceListUI();
+        if (moduleSettingOn('inventory')) initInventoryUI();
+        if (moduleSettingOn('viewedMarketplace')) initViewedMarketplaceUI();
+        if (moduleSettingOn('cart')) initCartUI();
+        setTimeout(() => {
+            if (!moduleSettingOn('yandexSync')) return;
+            try { initYandexSync(); } catch (e) { console.error('[MP] Яндекс Диск', e); }
+        }, 420);
 
         if (isOrderPage()) {
             waitForElement('#button-submit, #button-execute', () => initOrderPanelModule(), 40, 300);
